@@ -1,5 +1,5 @@
 // Service worker: tiene l'app in cache per usarla offline.
-const CACHE = "stanza-rossa-v1";
+const CACHE = "stanza-rossa-v2";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", e => {

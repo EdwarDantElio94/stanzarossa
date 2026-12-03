@@ -8,11 +8,12 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,500;0,700;1,500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,500;0,700;1,500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;700&display=swap">
 <style>
 :root{
   --curtain:#3a0508; --curtain-hi:#6e0d12;
   --ink:#f3e6dc; --ink-dim:#c9aaa0; --brass:#d9b36c; --rec:#c81d25; --wa:#25a244;
+  --paper:#f3e6dc; --paper-ink:#1a0204; --paper-dim:#8a6f68; --lit:#c81d25;
   --floor-a:#111; --floor-b:#ece6dc;
   --display:"Bodoni Moda","Noto Serif",Georgia,serif;
   --body:"IBM Plex Sans",Roboto,system-ui,sans-serif;
@@ -36,7 +37,6 @@ body{
 }
 h1{font-family:var(--display);font-weight:700;font-style:italic;font-size:clamp(1.8rem,7.5vw,2.5rem);line-height:1.05;margin:0;text-wrap:balance}
 
-/* indicatore dei passi */
 .steps{display:flex;gap:6px;width:100%;margin:0;padding:0;list-style:none}
 .steps li{flex:1;display:flex;flex-direction:column;gap:6px;align-items:center;font-family:var(--mono);font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-dim)}
 .steps li::before{content:"";display:block;width:100%;height:4px;border-radius:2px;background:rgba(243,230,220,.18)}
@@ -61,44 +61,58 @@ h1{font-family:var(--display);font-weight:700;font-style:italic;font-size:clamp(
 @keyframes pulse{50%{box-shadow:0 0 0 18px rgba(200,29,37,.18),0 10px 30px rgba(0,0,0,.4)}}
 .big:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
 
-.status{font-family:var(--mono);font-size:.88rem;color:var(--ink-dim);font-variant-numeric:tabular-nums;margin:0;min-height:1.4em}
-.live{font-size:1rem;color:var(--ink);min-height:1.5em;margin:0;font-style:italic}
+.status{font-family:var(--mono);font-size:.86rem;color:var(--ink-dim);font-variant-numeric:tabular-nums;margin:0;min-height:1.4em}
 
 .field{width:100%;display:flex;flex-direction:column;gap:6px;text-align:left}
-.field label{font-size:.8rem;font-family:var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--brass)}
+.field > label,.lab{font-size:.8rem;font-family:var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--brass)}
 textarea{width:100%;min-height:72px;resize:vertical;font:1.05rem/1.4 var(--body);color:var(--ink);background:rgba(0,0,0,.35);border:1px solid rgba(243,230,220,.3);border-radius:4px;padding:10px 12px}
 textarea:focus{outline:2px solid var(--brass);outline-offset:1px}
 
+/* trascrizione */
+.tx{display:flex;flex-direction:column;gap:8px;width:100%}
+.tx .row{justify-content:flex-start}
+.bar{width:100%;height:6px;border-radius:3px;background:rgba(243,230,220,.15);overflow:hidden}
+.bar > i{display:block;height:100%;width:0;background:var(--brass);transition:width .2s}
+
+/* testo al contrario */
 .backwards{
-  width:100%;background:var(--ink);color:#1a0204;border-radius:4px;padding:16px 14px;
-  font:500 clamp(1.35rem,6.5vw,1.9rem)/1.35 var(--mono);letter-spacing:.02em;word-spacing:.35em;
-  text-align:center;overflow-wrap:break-word;min-height:2.2em;
+  width:100%;background:var(--paper);color:var(--paper-ink);border-radius:4px;padding:16px 12px;
+  font:500 clamp(1.3rem,6.3vw,1.85rem)/1.5 var(--mono);text-align:center;min-height:2.2em;
+  display:flex;flex-wrap:wrap;justify-content:center;gap:.15em .7em;
 }
-.backwards.empty{color:#7a5e57;font:italic 1rem var(--body);word-spacing:normal;display:flex;align-items:center;justify-content:center}
-.backwards.small{font-size:clamp(1.1rem,5vw,1.4rem);padding:12px}
+.backwards.small{font-size:clamp(1.05rem,4.8vw,1.35rem)}
+.backwards.empty{color:var(--paper-dim);font:italic 1rem var(--body);align-items:center}
+.backwards .w{white-space:nowrap}
+.backwards .s{border-radius:3px;padding:0 .04em;transition:background .08s,color .08s}
+.backwards .s.acc{font-weight:700;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px}
+.backwards .s.past{color:var(--paper-dim)}
+.backwards .s.lit{background:var(--lit);color:#fff;text-decoration-color:#fff}
+.legend{font-size:.8rem;color:var(--ink-dim);margin:-8px 0 0;text-align:center}
+.legend b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;color:var(--ink)}
 
 .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;width:100%}
 .actions{display:flex;flex-direction:column;gap:10px;width:100%}
 button.act{font:600 1.03rem var(--body);border:0;border-radius:999px;padding:14px 20px;cursor:pointer;width:100%;-webkit-tap-highlight-color:transparent}
-button.pill{font:600 .92rem var(--body);border-radius:999px;padding:10px 16px;cursor:pointer;background:transparent;color:var(--ink);border:1px solid rgba(243,230,220,.4)}
+button.pill{font:600 .9rem var(--body);border-radius:999px;padding:10px 15px;cursor:pointer;background:transparent;color:var(--ink);border:1px solid rgba(243,230,220,.4)}
 button.pill.gold{background:var(--brass);color:var(--curtain);border-color:var(--brass)}
 button.share{background:var(--wa);color:#fff}
 button.gold{background:var(--brass);color:var(--curtain)}
 button.ghost{background:transparent;color:var(--ink);border:1px solid rgba(243,230,220,.4)}
 button:disabled{opacity:.4;cursor:not-allowed}
-button.act:focus-visible,button.pill:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+button.act:focus-visible,button.pill:focus-visible,.preset input:focus-visible+span{outline:2px solid var(--ink);outline-offset:3px}
 .link{background:none;border:0;color:var(--ink-dim);text-decoration:underline;text-underline-offset:3px;font:500 .9rem var(--body);cursor:pointer;padding:4px}
 
 canvas.wave{width:100%;height:60px;display:block;background:rgba(0,0,0,.35);border-radius:3px}
 
-details{width:100%;text-align:left;color:var(--ink-dim);font-size:.92rem}
-details summary{cursor:pointer;padding:6px 0;text-align:center;list-style:none;text-decoration:underline;text-underline-offset:3px}
-details summary::-webkit-details-marker{display:none}
-.opts{display:flex;flex-direction:column;gap:14px;padding-top:10px}
-.ctl{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center}
-.ctl label{color:var(--ink)}
-.ctl output{font-family:var(--mono);font-size:.8rem;color:var(--brass)}
-.ctl input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--brass)}
+/* preset di voce */
+.presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;border:0;margin:0;padding:0}
+.presets legend{font-size:.8rem;font-family:var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--brass);margin-bottom:8px;padding:0;width:100%;text-align:center}
+.preset{position:relative;cursor:pointer}
+.preset input{position:absolute;opacity:0;width:1px;height:1px}
+.preset span{display:flex;flex-direction:column;gap:2px;align-items:center;justify-content:center;min-height:62px;padding:8px 4px;border-radius:6px;border:1px solid rgba(243,230,220,.3);font:600 .9rem/1.2 var(--body);color:var(--ink)}
+.preset span small{font:400 .72rem var(--body);color:var(--ink-dim)}
+.preset input:checked + span{background:var(--brass);border-color:var(--brass);color:var(--curtain)}
+.preset input:checked + span small{color:#5a2a1c}
 
 .install{display:none}
 .install.show{display:block}
@@ -110,7 +124,7 @@ details summary::-webkit-details-marker{display:none}
     linear-gradient(45deg,var(--floor-b) 25%,transparent 25%) 0 0/60px 60px,
     var(--floor-a);}
 [hidden]{display:none!important}
-@media (prefers-reduced-motion:reduce){.big.on{animation:none;outline:4px solid #fff}}
+@media (prefers-reduced-motion:reduce){.big.on{animation:none;outline:4px solid #fff}.backwards .s{transition:none}}
 </style>
 </head>
 <body>
@@ -134,21 +148,31 @@ details summary::-webkit-details-marker{display:none}
       <p class="hint">Parla normalmente, in modo chiaro. Max 60 secondi.</p>
       <button class="big" id="rec1" type="button"><span class="dot"></span><span class="lbl">Registra</span></button>
       <p class="status" id="st1"></p>
-      <p class="live" id="live1"></p>
     </section>
 
     <!-- PASSO 2 -->
     <section class="view" id="v2" hidden>
       <h2>Ecco come si dice al contrario</h2>
+
       <div class="field">
         <label for="phrase">La tua frase (puoi correggerla)</label>
         <textarea id="phrase" placeholder="Scrivi qui la frase che hai detto"></textarea>
-        <p class="status" id="st2" style="text-align:left"></p>
+        <div class="tx">
+          <div class="bar" id="txBar" hidden><i></i></div>
+          <p class="status" id="st2" style="text-align:left"></p>
+          <div class="row">
+            <button class="pill gold" id="txOffline" type="button" hidden>Scarica trascrizione offline (~80 MB, una volta sola)</button>
+            <button class="pill" id="txRetry" type="button" hidden>Trascrivi di nuovo</button>
+            <button class="pill" id="txDictate" type="button" hidden>🎤 Detta la frase</button>
+          </div>
+        </div>
       </div>
+
       <div class="field">
-        <label>Da leggere ad alta voce</label>
+        <span class="lab">Da leggere ad alta voce</span>
         <div class="backwards empty" id="back2">Il testo al contrario apparirà qui</div>
       </div>
+      <p class="legend">Calca la voce sulla sillaba <b>sottolineata</b>.</p>
       <div class="row">
         <button class="pill gold" id="play2" type="button">▶ Ascolta al contrario</button>
         <button class="pill" id="slow2" type="button" aria-pressed="false">Lenta: no</button>
@@ -163,7 +187,7 @@ details summary::-webkit-details-marker{display:none}
     <section class="view" id="v3" hidden>
       <h2>Leggi ad alta voce</h2>
       <div class="backwards" id="back3"></div>
-      <p class="hint">Leggi tranquillo, sillaba per sillaba. Puoi riascoltare l'aiuto quando vuoi.</p>
+      <p class="hint">Sillaba per sillaba, calcando quelle sottolineate. Con l'aiuto audio il testo si illumina mentre ascolti.</p>
       <button class="big" id="rec3" type="button"><span class="dot"></span><span class="lbl">Registra</span></button>
       <p class="status" id="st3"></p>
       <div class="row">
@@ -177,25 +201,18 @@ details summary::-webkit-details-marker{display:none}
       <h2>Dalla Stanza Rossa</h2>
       <canvas class="wave" id="wave"></canvas>
       <p class="status" id="st4"></p>
+      <fieldset class="presets" id="presets">
+        <legend>Voce</legend>
+        <label class="preset"><input type="radio" name="preset" value="classica" checked><span>Loggia classica<small>bassa, con eco</small></span></label>
+        <label class="preset"><input type="radio" name="preset" value="cupa"><span>Più cupa<small>lenta e profonda</small></span></label>
+        <label class="preset"><input type="radio" name="preset" value="sussurrata"><span>Sussurrata<small>lontana, eterea</small></span></label>
+      </fieldset>
       <div class="actions">
         <button class="act share" id="share" type="button">Condividi su WhatsApp</button>
         <button class="act gold" id="play4" type="button">▶ Riascolta</button>
         <button class="act ghost" id="redo3" type="button">Rifai l'imitazione</button>
         <button class="link" id="restart" type="button">Nuova frase</button>
       </div>
-      <details id="opts">
-        <summary>Regola l'effetto</summary>
-        <div class="opts">
-          <div class="ctl">
-            <label for="rate">Voce più bassa e lenta</label><output id="rateO"></output>
-            <input type="range" id="rate" min="0.7" max="1" step="0.01" value="0.88">
-          </div>
-          <div class="ctl">
-            <label for="verb">Eco della stanza</label><output id="verbO"></output>
-            <input type="range" id="verb" min="0" max="1" step="0.01" value="0.45">
-          </div>
-        </div>
-      </details>
     </section>
 
   </div>
@@ -213,29 +230,26 @@ installBtn.onclick = async () => { if (!installEvt) return; installEvt.prompt();
 
 /* =========================================================
    Inversione fonetica dell'italiano
-   Converte le lettere in suoni, inverte i suoni e li riscrive
-   in italiano leggibile, diviso in sillabe.
+   Lettere -> suoni, inversione dei suoni, riscrittura in
+   italiano leggibile divisa in sillabe, con l'accento.
    ========================================================= */
 const Fonetica = (() => {
   const V = new Set(["a", "e", "i", "o", "u"]);
   const isV = p => V.has(p);
   const strip = s => s.toLowerCase()
     .replace(/[àáâ]/g, "a").replace(/[èéê]/g, "e").replace(/[ìíî]/g, "i").replace(/[òóô]/g, "o").replace(/[ùúû]/g, "u")
-    .replace(/[^a-z']/g, "");
+    .replace(/[^a-z]/g, "");
   const front = ch => ch === "e" || ch === "i";
 
-  // lettere -> suoni
   function toPhonemes(word) {
-    const s = strip(word).replace(/'/g, "");
-    const out = [];
+    const s = strip(word), out = [];
     let i = 0;
     while (i < s.length) {
-      const c = s[i], n = s[i + 1] || "", n2 = s[i + 2] || "";
+      const c = s[i], n = s[i + 1] || "";
       let dbl = false, j = i;
-      // consonante doppia: la segno e salto la prima
       if (!V.has(c) && c === n && c !== "h") { dbl = true; j = i + 1; }
       const a = s[j], b = s[j + 1] || "", d = s[j + 2] || "";
-      let ph = null, len = 1;
+      let ph, len = 1;
       if (a === "h") { i = j + 1; continue; }
       if (a === "s" && b === "c" && front(d)) { ph = "ʃ"; len = (d === "i" && V.has(s[j + 3] || "")) ? 3 : 2; }
       else if (a === "g" && b === "l" && d === "i") { ph = "ʎ"; len = V.has(s[j + 3] || "") ? 3 : 2; }
@@ -243,14 +257,12 @@ const Fonetica = (() => {
       else if ((a === "c" || a === "g") && b === "h") { ph = a === "c" ? "k" : "g"; len = 2; }
       else if (a === "c" && front(b)) { ph = "tʃ"; len = (b === "i" && V.has(d)) ? 2 : 1; }
       else if (a === "g" && front(b)) { ph = "dʒ"; len = (b === "i" && V.has(d)) ? 2 : 1; }
-      else if (a === "q") { ph = "k"; }
-      else if (a === "c" || a === "k") { ph = "k"; }
-      else if (a === "u" && (out[out.length - 1] === "k" || out[out.length - 1] === "g") && V.has(b) && s[j - 1] === "q") { ph = "w"; }
+      else if (a === "q" || a === "c" || a === "k") { ph = "k"; }
+      else if (a === "u" && s[j - 1] === "q") { ph = "w"; }
       else if (a === "x") { out.push("k"); ph = "s"; }
       else if (a === "j" || a === "y") { ph = "i"; }
       else if (a === "w") { ph = "v"; }
       else { ph = a; }
-      if (a === "u" && s[j - 1] === "q") ph = "w";
       if (dbl) out.push(ph);
       out.push(ph);
       i = j + len;
@@ -258,39 +270,34 @@ const Fonetica = (() => {
     return out;
   }
 
-  // divisione in sillabe (regole italiane semplificate)
   const LIQ = new Set(["l", "r", "w"]);
   const MUTA = new Set(["p", "b", "t", "d", "k", "g", "f", "v"]);
-  const ADD_I = new Set(["tʃ", "dʒ", "ʃ", "ʎ"]); // a fine parola si scrivono con una "i" in più
-  // un gruppo di consonanti che può iniziare una sillaba italiana
+  const ADD_I = new Set(["tʃ", "dʒ", "ʃ", "ʎ"]);
   function validOnset(c) {
-    if (c.length === 0) return true;
-    if (c.length === 1) return true;
+    if (c.length <= 1) return true;
     if (c[0] === c[1]) return false;
     if (c[0] === "s") return validOnset(c.slice(1));
     if (c.length === 2) return MUTA.has(c[0]) && LIQ.has(c[1]);
     return false;
   }
+  // restituisce le sillabe come elenchi di posizioni nella sequenza di suoni
   function syllabify(ph) {
     const sy = []; let cur = [];
     let k = 0;
     while (k < ph.length) {
-      cur.push(ph[k]);
+      cur.push(k);
       if (isV(ph[k])) {
-        // guarda le consonanti fino alla prossima vocale
         let m = k + 1; while (m < ph.length && !isV(ph[m])) m++;
         if (m >= ph.length) {
-          const tailC = ph.slice(k + 1);
-          // una consonante finale che si legge con la "i" diventa sillaba a sé: "a-ne-ci"
-          if (tailC.length && ADD_I.has(tailC[tailC.length - 1])) {
-            cur.push(...tailC.slice(0, -1)); sy.push(cur); sy.push([tailC[tailC.length - 1]]);
-          } else { cur.push(...tailC); sy.push(cur); }
+          const tail = []; for (let z = k + 1; z < ph.length; z++) tail.push(z);
+          if (tail.length && ADD_I.has(ph[tail[tail.length - 1]])) { cur.push(...tail.slice(0, -1)); sy.push(cur); sy.push([tail[tail.length - 1]]); }
+          else { cur.push(...tail); sy.push(cur); }
           cur = []; break;
         }
         const cons = ph.slice(k + 1, m);
-        let keep = 0; // quante consonanti restano con la sillaba corrente
+        let keep = 0;
         while (keep < cons.length && !validOnset(cons.slice(keep))) keep++;
-        for (let z = 0; z < keep; z++) cur.push(cons[z]);
+        for (let z = 0; z < keep; z++) cur.push(k + 1 + z);
         sy.push(cur); cur = [];
         k = k + 1 + keep;
         continue;
@@ -301,13 +308,11 @@ const Fonetica = (() => {
     return sy;
   }
 
-  // suoni -> lettere (guardando il suono successivo)
   function spell(p, next) {
     const fr = next === "e" || next === "i";
-    const vow = next && isV(next);
     switch (p) {
-      case "tʃ": return fr ? "c" : (vow ? "ci" : "ci");
-      case "dʒ": return fr ? "g" : (vow ? "gi" : "gi");
+      case "tʃ": return fr ? "c" : "ci";
+      case "dʒ": return fr ? "g" : "gi";
       case "k": return fr ? "ch" : "c";
       case "g": return fr ? "gh" : "g";
       case "ʃ": return fr ? "sc" : "sci";
@@ -319,47 +324,113 @@ const Fonetica = (() => {
   }
   const base = { "tʃ": "c", "dʒ": "g", "k": "c", "g": "g", "ʃ": "s", "ʎ": "g", "ɲ": "g" };
 
+  // una parola al contrario: { syl: ["a","ru","al"], stress: 1 }
   function reverseWord(word) {
     const ph = toPhonemes(word).reverse();
-    if (!ph.length) return "";
-    const flat = ph;
-    const sy = syllabify(flat);
-    let idx = 0;
-    return sy.map(s => s.map(() => {
-      const p = flat[idx], next = flat[idx + 1];
-      idx++;
-      if (p === next && !isV(p)) return base[p] || p; // prima metà di una doppia
+    if (!ph.length) return null;
+    const syl = syllabify(ph).map(idxs => idxs.map(i => {
+      const p = ph[i], next = ph[i + 1];
+      if (p === next && !isV(p)) return base[p] || p;
       return spell(p, next);
-    }).join("")).join("-");
+    }).join(""));
+    // accento: penultima sillaba "vera" (come la maggior parte delle parole italiane)
+    const voiced = syl.map((s, i) => /[aeiou]/.test(s) && !(i === syl.length - 1 && /^(ci|gi|sci|gli)$/.test(s) && syl.length > 1 && !isV(ph[ph.length - 1])) ? i : -1).filter(i => i >= 0);
+    const stress = voiced.length >= 2 ? voiced[voiced.length - 2] : -1;
+    return { syl, stress };
+  }
+  function words(text) {
+    return text.split(/\s+/).map(strip).filter(Boolean).reverse().map(reverseWord).filter(Boolean);
+  }
+  return { words };
+})();
+
+/* =========================================================
+   Ogg Opus: comprime l'audio (circa 1/8 di un .wav)
+   ========================================================= */
+const OggOpus = (() => {
+  const CRC = new Uint32Array(256);
+  for (let i = 0; i < 256; i++) { let r = i << 24; for (let j = 0; j < 8; j++) r = (r & 0x80000000) ? ((r << 1) ^ 0x04c11db7) : (r << 1); CRC[i] = r >>> 0; }
+  const crc32 = b => { let c = 0; for (let i = 0; i < b.length; i++) c = ((c << 8) ^ CRC[((c >>> 24) ^ b[i]) & 255]) >>> 0; return c; };
+
+  function page(packets, granule, serial, seq, flags) {
+    const lacing = [];
+    for (const p of packets) { let n = p.length; while (n >= 255) { lacing.push(255); n -= 255; } lacing.push(n); }
+    const body = packets.reduce((s, p) => s + p.length, 0);
+    const buf = new Uint8Array(27 + lacing.length + body), v = new DataView(buf.buffer);
+    buf.set([79, 103, 103, 83], 0); buf[4] = 0; buf[5] = flags;
+    v.setUint32(6, granule % 0x100000000, true); v.setUint32(10, Math.floor(granule / 0x100000000), true);
+    v.setUint32(14, serial, true); v.setUint32(18, seq, true); v.setUint32(22, 0, true);
+    buf[26] = lacing.length; buf.set(lacing, 27);
+    let o = 27 + lacing.length; for (const p of packets) { buf.set(p, o); o += p.length; }
+    v.setUint32(22, crc32(buf), true);
+    return buf;
   }
 
-  function reverse(text) {
-    return text.split(/\s+/).map(w => strip(w)).filter(Boolean).reverse().map(reverseWord).filter(Boolean).join("  ");
+  const supported = () => typeof AudioEncoder !== "undefined" &&
+    AudioEncoder.isConfigSupported({ codec: "opus", sampleRate: 48000, numberOfChannels: 1, bitrate: 48000 }).then(r => !!r.supported).catch(() => false);
+
+  // samples: Float32Array mono a 48 kHz
+  async function encode(samples) {
+    const packets = [];
+    let failure = null;
+    const enc = new AudioEncoder({ output: chunk => { const b = new Uint8Array(chunk.byteLength); chunk.copyTo(b); packets.push(b); }, error: e => { failure = e; } });
+    enc.configure({ codec: "opus", sampleRate: 48000, numberOfChannels: 1, bitrate: 48000 });
+    const STEP = 4800;
+    for (let i = 0; i < samples.length; i += STEP) {
+      const part = samples.slice(i, Math.min(samples.length, i + STEP));
+      const ad = new AudioData({ format: "f32-planar", sampleRate: 48000, numberOfFrames: part.length, numberOfChannels: 1, timestamp: Math.round(i / 48000 * 1e6), data: part });
+      enc.encode(ad); ad.close();
+    }
+    await enc.flush(); enc.close();
+    if (failure || !packets.length) throw failure || new Error("nessun dato");
+
+    const serial = (Math.random() * 0xffffffff) >>> 0, PRESKIP = 312, FRAME = 960;
+    const head = new Uint8Array(19), hv = new DataView(head.buffer);
+    head.set([79, 112, 117, 115, 72, 101, 97, 100], 0); head[8] = 1; head[9] = 1;
+    hv.setUint16(10, PRESKIP, true); hv.setUint32(12, 48000, true); hv.setInt16(16, 0, true); head[18] = 0;
+    const vendor = new TextEncoder().encode("Stanza Rossa");
+    const tags = new Uint8Array(8 + 4 + vendor.length + 4), tv = new DataView(tags.buffer);
+    tags.set([79, 112, 117, 115, 84, 97, 103, 115], 0); tv.setUint32(8, vendor.length, true); tags.set(vendor, 12); tv.setUint32(12 + vendor.length, 0, true);
+
+    const pages = [page([head], 0, serial, 0, 2), page([tags], 0, serial, 1, 0)];
+    let seq = 2, granule = PRESKIP;
+    const total = PRESKIP + samples.length;
+    for (let i = 0; i < packets.length; i += 50) {
+      const group = packets.slice(i, i + 50);
+      granule += group.length * FRAME;
+      const last = i + 50 >= packets.length;
+      pages.push(page(group, last ? Math.min(granule, total) : granule, serial, seq++, last ? 4 : 0));
+    }
+    return new Blob(pages, { type: "audio/ogg" });
   }
-  return { reverse };
+  return { supported, encode };
 })();
 
 /* ========================================================= */
 (() => {
   const MAX = 60, SR = 44100;
   const $ = id => document.getElementById(id);
-  let ctx, phraseAudio = null, mimicAudio = null, final = null, wavFile = null, playing = null;
+  let ctx, phraseAudio = null, phraseRev = null, mimicAudio = null, final = null, shareFile = null, playing = null;
   const AC = () => (ctx ||= new (window.AudioContext || window.webkitAudioContext)());
+  const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
 
   // ---------- navigazione ----------
   let step = 1;
   function go(n) {
     stopPlay(); step = n;
     [1, 2, 3, 4].forEach(i => { $("v" + i).hidden = i !== n; });
-    document.querySelectorAll("#steps li").forEach(li => {
-      const s = +li.dataset.s; li.className = s === n ? "now" : s < n ? "done" : "";
-    });
+    document.querySelectorAll("#steps li").forEach(li => { const s = +li.dataset.s; li.className = s === n ? "now" : s < n ? "done" : ""; });
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  // ---------- utilità audio ----------
-  const makeBuf = (c, data) => { const b = c.createBuffer(1, data.length, SR); b.getChannelData(0).set(data); return b; };
+  // ---------- audio ----------
+  const makeBuf = (c, data, sr = SR) => { const b = c.createBuffer(1, data.length, sr); b.getChannelData(0).set(data); return b; };
   const rev = a => { const o = new Float32Array(a.length); for (let i = 0, n = a.length; i < n; i++) o[i] = a[n - 1 - i]; return o; };
+  async function resample(data, from, to) {
+    const off = new OfflineAudioContext(1, Math.max(1, Math.ceil(data.length * to / from)), to);
+    const s = off.createBufferSource(); s.buffer = makeBuf(off, data, from); s.connect(off.destination); s.start();
+    return (await off.startRendering()).getChannelData(0).slice();
+  }
   async function decode(blob) {
     const ab = await blob.arrayBuffer();
     const buf = await new Promise((res, rej) => AC().decodeAudioData(ab, res, rej));
@@ -368,109 +439,178 @@ const Fonetica = (() => {
     const s = off.createBufferSource(); s.buffer = buf; s.connect(off.destination); s.start();
     return (await off.startRendering()).getChannelData(0).slice();
   }
+  function speechSpan(d) {
+    let peak = 0; for (let i = 0; i < d.length; i++) peak = Math.max(peak, Math.abs(d[i]));
+    const th = peak * 0.08; let a = 0, b = d.length;
+    while (a < b && Math.abs(d[a]) < th) a++;
+    while (b > a && Math.abs(d[b - 1]) < th) b--;
+    return { a: a / SR, b: b / SR, dur: d.length / SR };
+  }
+
   function stopPlay() {
     if (playing) { try { playing.stop(); } catch {} playing = null; }
+    karaoke = null; paintKaraoke(-1);
     $("play2").textContent = "▶ Ascolta al contrario"; $("play3").textContent = "▶ Aiuto audio"; $("play4").textContent = "▶ Riascolta";
   }
-  function playData(data, { loop = false, rate = 1, btn, label }) {
+  function playData(data, { loop = false, rate = 1, btn, label, kara = false }) {
     stopPlay();
     const a = AC(); a.resume();
     const src = a.createBufferSource(); src.buffer = makeBuf(a, data); src.loop = loop; src.playbackRate.value = rate;
     src.connect(a.destination);
-    src.onended = () => { if (playing === src) { playing = null; btn.textContent = label; } };
+    src.onended = () => { if (playing === src) { playing = null; karaoke = null; paintKaraoke(-1); btn.textContent = label; } };
     src.start(); playing = src; btn.textContent = "■ Stop";
+    if (kara && phraseSpan) { karaoke = { t0: a.currentTime, rate, loop, ...phraseSpan }; requestAnimationFrame(tickKaraoke); }
   }
 
   // ---------- registratore ----------
   let recorder = null;
-  async function record(btn, st, onDone, onStart) {
+  async function record(btn, st, onDone) {
     if (recorder) { recorder.stop(); return; }
     stopPlay(); AC().resume();
     let stream;
-    try {
-      stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: true, autoGainControl: true } });
-    } catch (err) {
-      st.textContent = err && err.name === "NotAllowedError" ? "Consenti il microfono nelle impostazioni dell'app." : "Microfono non disponibile.";
-      return;
-    }
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: true, autoGainControl: true } }); }
+    catch (err) { st.textContent = err && err.name === "NotAllowedError" ? "Consenti il microfono nelle impostazioni dell'app." : "Microfono non disponibile."; return; }
     const chunks = [];
     recorder = new MediaRecorder(stream);
     recorder.ondataavailable = e => e.data.size && chunks.push(e.data);
     const t0 = Date.now();
-    const tick = setInterval(() => {
-      const s = (Date.now() - t0) / 1000; st.textContent = "● " + Math.floor(s) + " s";
-      if (s >= MAX && recorder) recorder.stop();
-    }, 200);
+    const tick = setInterval(() => { const s = (Date.now() - t0) / 1000; st.textContent = "● " + Math.floor(s) + " s"; if (s >= MAX && recorder) recorder.stop(); }, 200);
     recorder.onstop = async () => {
       clearInterval(tick); stream.getTracks().forEach(t => t.stop());
-      btn.classList.remove("on"); btn.querySelector(".lbl").textContent = "Registra"; recorder = null;
-      st.textContent = "";
+      btn.classList.remove("on"); btn.querySelector(".lbl").textContent = "Registra"; recorder = null; st.textContent = "";
       try { await onDone(await decode(new Blob(chunks, { type: chunks[0] && chunks[0].type }))); }
       catch { st.textContent = "Registrazione non leggibile, riprova."; }
     };
     recorder.start(); btn.classList.add("on"); btn.querySelector(".lbl").textContent = "Stop"; st.textContent = "● 0 s";
-    if (onStart) onStart();
   }
 
-  // ---------- trascrizione ----------
-  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-  let recog = null, finalText = "", typedByUser = false, recogError = "";
-  function startRecog() {
-    finalText = ""; recogError = ""; $("live1").textContent = "";
-    if (!SpeechRec) { recogError = "unsupported"; return; }
-    try {
-      recog = new SpeechRec();
-      recog.lang = "it-IT"; recog.continuous = true; recog.interimResults = true;
-      recog.onresult = e => {
-        let fin = "", interim = "";
-        for (let i = 0; i < e.results.length; i++) {
-          const t = e.results[i][0].transcript;
-          if (e.results[i].isFinal) fin += t + " "; else interim += t;
-        }
-        finalText = fin.trim();
-        const shown = (fin + interim).trim();
-        if (step === 1) $("live1").textContent = shown ? "“" + shown + "”" : "";
-        else if (!typedByUser && shown) setPhrase(shown);
-      };
-      recog.onerror = e => { recogError = e.error || "error"; };
-      recog.onend = () => { recog = null; if (step === 2) afterRecog(); };
-      recog.start();
-    } catch { recogError = "error"; recog = null; }
+  // ---------- testo al contrario + accento + karaoke ----------
+  let reversedWords = [], sylEls = [], phraseSpan = null, karaoke = null;
+  function renderBack(box, emptyMsg) {
+    box.textContent = "";
+    if (!reversedWords.length) { box.classList.add("empty"); box.textContent = emptyMsg; return []; }
+    box.classList.remove("empty");
+    const els = [];
+    let chars = 0;
+    reversedWords.forEach(w => {
+      const span = document.createElement("span"); span.className = "w";
+      w.syl.forEach((s, i) => {
+        if (i) span.appendChild(document.createTextNode("‑"));
+        const e = document.createElement("span"); e.className = "s" + (i === w.stress ? " acc" : ""); e.textContent = s;
+        span.appendChild(e); els.push(e); chars += s.length + 1;
+      });
+      box.appendChild(span);
+    });
+    box.classList.toggle("small", chars > 55);
+    return els;
   }
-  function stopRecog() { if (recog) { try { recog.stop(); } catch {} } }
-  function afterRecog() {
-    const st = $("st2");
-    if ($("phrase").value.trim()) { st.textContent = typedByUser ? "" : "Trascrizione automatica: controlla e correggi se serve."; return; }
-    st.textContent =
-      recogError === "network" ? "Senza internet non posso trascrivere: scrivi tu la frase." :
-      recogError === "not-allowed" || recogError === "service-not-allowed" ? "Trascrizione non permessa: scrivi tu la frase." :
-      recogError === "unsupported" ? "Trascrizione non disponibile: scrivi tu la frase." :
-      "Non ho capito le parole: scrivi tu la frase.";
-    $("phrase").focus();
-  }
-
-  // ---------- testo al contrario ----------
-  function setPhrase(t) { $("phrase").value = t; updateBack(); }
   function updateBack() {
-    // trattino non divisibile: una parola non va mai a capo a metà
-    const r = Fonetica.reverse($("phrase").value).replace(/-/g, "‑");
-    const b2 = $("back2");
-    if (r) { b2.textContent = r; b2.classList.remove("empty"); }
-    else { b2.textContent = "Il testo al contrario apparirà qui"; b2.classList.add("empty"); }
-    $("back3").textContent = r || "Nessun testo: puoi comunque registrare usando l'aiuto audio.";
-    $("back3").classList.toggle("small", r.length > 60);
+    reversedWords = Fonetica.words($("phrase").value);
+    sylEls = [renderBack($("back2"), "Il testo al contrario apparirà qui"),
+              renderBack($("back3"), "Nessun testo: puoi comunque registrare usando l'aiuto audio.")];
   }
-  $("phrase").addEventListener("input", () => { typedByUser = true; $("st2").textContent = ""; updateBack(); });
+  // karaoke approssimato: distribuisce le sillabe sul tratto parlato, con una piccola pausa tra le parole
+  function unitsMap() {
+    const map = []; let u = 0;
+    reversedWords.forEach((w, wi) => { if (wi) u += 0.6; w.syl.forEach(() => { map.push(u); u += 1; }); });
+    return { map, total: u };
+  }
+  function paintKaraoke(idx) {
+    sylEls.forEach(list => list.forEach((e, i) => {
+      e.classList.toggle("lit", i === idx);
+      e.classList.toggle("past", idx >= 0 && i < idx);
+    }));
+  }
+  function tickKaraoke() {
+    if (!karaoke || !playing) return;
+    let t = (AC().currentTime - karaoke.t0) * karaoke.rate;
+    if (karaoke.loop) t %= karaoke.dur;
+    const { map, total } = unitsMap();
+    let idx = -1;
+    if (map.length && t >= karaoke.a && t <= karaoke.b) {
+      const pos = (t - karaoke.a) / Math.max(0.01, karaoke.b - karaoke.a) * total;
+      for (let i = 0; i < map.length; i++) if (pos >= map[i]) idx = i;
+    }
+    paintKaraoke(idx);
+    requestAnimationFrame(tickKaraoke);
+  }
+  $("phrase").addEventListener("input", () => { userTyped = true; updateBack(); });
+
+  /* ---------- trascrizione ----------
+     1) offline sul telefono (Whisper), se il modello è già scaricato parte da sola
+     2) "Detta la frase": riconoscimento vocale di Chrome (serve internet) */
+  let userTyped = false, worker = null, workerReady = false, txBusy = false;
+  const MODEL_KEY = "sr-whisper-ok";
+  function txUI({ msg = "", bar = null, offline = false, retry = false, dictate = true } = {}) {
+    $("st2").textContent = msg;
+    $("txBar").hidden = bar === null; if (bar !== null) $("txBar").firstElementChild.style.width = Math.round(bar * 100) + "%";
+    $("txOffline").hidden = !offline; $("txRetry").hidden = !retry; $("txDictate").hidden = !dictate || !SpeechRec;
+  }
+  function getWorker() {
+    if (worker) return worker;
+    worker = new Worker("whisper-worker.js", { type: "module" });
+    return worker;
+  }
+  function whisper(type, payload) {
+    return new Promise((resolve, reject) => {
+      const w = getWorker(), id = Math.random().toString(36).slice(2);
+      const onMsg = e => {
+        const m = e.data; if (m.id && m.id !== id) return;
+        if (m.type === "progress") { if (!workerReady) txUI({ msg: "Scarico il modello… " + (m.total ? Math.round(m.loaded / m.total * 100) + "%" : ""), bar: m.total ? m.loaded / m.total : 0, dictate: false }); return; }
+        if (m.type === "working") { txUI({ msg: "Trascrivo…", dictate: false }); return; }
+        if (m.type === "ready" || m.type === "result") { w.removeEventListener("message", onMsg); workerReady = true; resolve(m); }
+        if (m.type === "error") { w.removeEventListener("message", onMsg); reject(new Error(m.message)); }
+      };
+      w.addEventListener("message", onMsg);
+      w.postMessage({ type, id, ...payload });
+    });
+  }
+  async function transcribeOffline() {
+    if (txBusy || !phraseAudio) return;
+    txBusy = true;
+    try {
+      txUI({ msg: workerReady ? "Trascrivo…" : "Preparo la trascrizione…", dictate: false });
+      const audio16 = await resample(phraseAudio, SR, 16000);
+      const r = await whisper("run", { audio: audio16 });
+      store.set(MODEL_KEY, "1");
+      const text = (r.text || "").replace(/^[\s"“]+|[\s"”]+$/g, "");
+      if (text && !userTyped) { $("phrase").value = text; updateBack(); }
+      txUI({ msg: text ? "Trascritto sul telefono: controlla e correggi se serve." : "Non ho capito le parole: riprova o scrivi tu la frase.", retry: true });
+    } catch (err) {
+      const offline = !navigator.onLine;
+      txUI({ msg: offline && !store.get(MODEL_KEY) ? "Per scaricare la trascrizione offline serve internet la prima volta. Intanto scrivi tu la frase." : "Trascrizione non riuscita. Riprova o scrivi tu la frase.", offline: !store.get(MODEL_KEY), retry: !!store.get(MODEL_KEY) });
+    } finally { txBusy = false; }
+  }
+  function startTranscription() {
+    userTyped = false;
+    if (store.get(MODEL_KEY)) transcribeOffline();
+    else txUI({ msg: "Scrivi la frase, oppure scarica la trascrizione automatica offline: poi funzionerà da sola, anche senza internet.", offline: true });
+  }
+  $("txOffline").onclick = () => transcribeOffline();
+  $("txRetry").onclick = () => { userTyped = false; transcribeOffline(); };
+
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let dictating = null;
+  $("txDictate").onclick = () => {
+    if (dictating) { dictating.stop(); return; }
+    stopPlay();
+    const r = new SpeechRec(); dictating = r;
+    r.lang = "it-IT"; r.interimResults = true; r.continuous = false;
+    let got = "";
+    r.onresult = e => { got = Array.from(e.results).map(x => x[0].transcript).join(" ").trim(); $("phrase").value = got; userTyped = true; updateBack(); };
+    r.onerror = e => { $("st2").textContent = e.error === "network" ? "La dettatura ha bisogno di internet." : e.error === "not-allowed" ? "Consenti il microfono per dettare." : "Dettatura non riuscita, riprova."; };
+    r.onend = () => { dictating = null; $("txDictate").textContent = "🎤 Detta la frase"; if (got) $("st2").textContent = "Dettato: controlla e correggi se serve."; };
+    try { r.start(); $("txDictate").textContent = "■ Basta"; $("st2").textContent = "Ripeti la frase normalmente…"; }
+    catch { dictating = null; }
+  };
 
   // ---------- PASSO 1 ----------
   $("rec1").onclick = () => record($("rec1"), $("st1"), async data => {
-    phraseAudio = data;
-    typedByUser = false; setPhrase(finalText);
+    phraseAudio = data; phraseRev = rev(data); phraseSpan = speechSpan(phraseRev);
+    $("phrase").value = ""; updateBack();
     go(2);
-    $("st2").textContent = recog ? "Trascrivo…" : "";
-    stopRecog();
-    if (!recog) afterRecog();
-  }, () => startRecog());
+    startTranscription();
+  });
 
   // ---------- PASSO 2 ----------
   let slow = false;
@@ -478,53 +618,49 @@ const Fonetica = (() => {
     slow = !slow; $("slow2").textContent = "Lenta: " + (slow ? "sì" : "no"); $("slow2").setAttribute("aria-pressed", slow);
     if (playing) { stopPlay(); $("play2").click(); }
   };
-  $("play2").onclick = () => {
-    if (playing) return stopPlay();
-    playData(rev(phraseAudio), { loop: true, rate: slow ? 0.75 : 1, btn: $("play2"), label: "▶ Ascolta al contrario" });
-  };
+  $("play2").onclick = () => { if (playing) return stopPlay(); playData(phraseRev, { loop: true, rate: slow ? 0.75 : 1, btn: $("play2"), label: "▶ Ascolta al contrario", kara: true }); };
   $("next2").onclick = () => go(3);
-  $("redo1").onclick = () => { stopRecog(); phraseAudio = null; $("live1").textContent = ""; go(1); };
+  $("redo1").onclick = () => { phraseAudio = phraseRev = null; go(1); };
 
   // ---------- PASSO 3 ----------
-  $("play3").onclick = () => {
-    if (playing) return stopPlay();
-    playData(rev(phraseAudio), { rate: slow ? 0.75 : 1, btn: $("play3"), label: "▶ Aiuto audio" });
-  };
+  $("play3").onclick = () => { if (playing) return stopPlay(); playData(phraseRev, { rate: slow ? 0.75 : 1, btn: $("play3"), label: "▶ Aiuto audio", kara: true }); };
   $("back23").onclick = () => go(2);
   $("rec3").onclick = () => record($("rec3"), $("st3"), async data => { mimicAudio = data; go(4); await process(true); });
 
-  // ---------- PASSO 4: effetto ----------
-  const sliders = { rate: v => Math.round(v * 100) + "%", verb: v => Math.round(v * 100) + "%" };
-  for (const id in sliders) {
-    try { const s = localStorage.getItem("sr2-" + id); if (s) $(id).value = s; } catch {}
-    const upd = () => { $(id + "O").textContent = sliders[id]($(id).value); };
-    upd();
-    $(id).addEventListener("input", upd);
-    $(id).addEventListener("change", () => { try { localStorage.setItem("sr2-" + id, $(id).value); } catch {} if (mimicAudio) process(false); });
-  }
+  // ---------- PASSO 4: preset di voce ----------
+  const PRESETS = {
+    classica:   { rate: 0.88, wet: 0.45, tail: 1.8, lp: 5200, hp: 0,   dry: 1 },
+    cupa:       { rate: 0.76, wet: 0.55, tail: 2.4, lp: 3200, hp: 0,   dry: 1 },
+    sussurrata: { rate: 0.96, wet: 0.75, tail: 2.8, lp: 7500, hp: 380, dry: 0.7 }
+  };
+  const savedPreset = store.get("sr-preset");
+  if (savedPreset && PRESETS[savedPreset]) document.querySelector(`input[name=preset][value=${savedPreset}]`).checked = true;
+  const currentPreset = () => PRESETS[document.querySelector("input[name=preset]:checked").value];
+  $("presets").addEventListener("change", e => { store.set("sr-preset", e.target.value); if (mimicAudio) process(true); });
+
   function impulse(c, seconds, decay) {
     const len = Math.floor(c.sampleRate * seconds), ir = c.createBuffer(2, len, c.sampleRate);
     for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay); }
     return ir;
   }
   async function effect(x) {
-    const rate = +$("rate").value, wet = +$("verb").value, tail = 1.8;
-    // 1) eco sull'imitazione: dopo l'inversione diventa un'eco che "arriva prima" delle parole
-    const off1 = new OfflineAudioContext(1, x.length + Math.ceil(tail * SR), SR);
+    const P = currentPreset();
+    // eco sull'imitazione: dopo l'inversione "arriva prima" delle parole
+    const off1 = new OfflineAudioContext(1, x.length + Math.ceil(P.tail * SR), SR);
     const s1 = off1.createBufferSource(); s1.buffer = makeBuf(off1, x);
-    const dry = off1.createGain(); dry.gain.value = 1 - wet * 0.45;
-    const conv = off1.createConvolver(); conv.buffer = impulse(off1, tail, 2.4);
-    const wg = off1.createGain(); wg.gain.value = wet * 0.85;
+    const dry = off1.createGain(); dry.gain.value = P.dry * (1 - P.wet * 0.45);
+    const conv = off1.createConvolver(); conv.buffer = impulse(off1, P.tail, 2.4);
+    const wg = off1.createGain(); wg.gain.value = P.wet * 0.85;
     s1.connect(dry); s1.connect(conv); conv.connect(wg); dry.connect(off1.destination); wg.connect(off1.destination); s1.start();
     const y = rev((await off1.startRendering()).getChannelData(0));
-    // 2) voce più bassa e lenta, leggermente ovattata
-    const off2 = new OfflineAudioContext(1, Math.ceil(y.length / rate) + 10, SR);
-    const s2 = off2.createBufferSource(); s2.buffer = makeBuf(off2, y); s2.playbackRate.value = rate;
-    const lp = off2.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 5200;
-    const comp = off2.createDynamicsCompressor();
-    s2.connect(lp); lp.connect(comp); comp.connect(off2.destination); s2.start();
+    // voce rallentata/abbassata e filtrata
+    const off2 = new OfflineAudioContext(1, Math.ceil(y.length / P.rate) + 10, SR);
+    const s2 = off2.createBufferSource(); s2.buffer = makeBuf(off2, y); s2.playbackRate.value = P.rate;
+    let node = s2;
+    const lp = off2.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = P.lp; node.connect(lp); node = lp;
+    if (P.hp) { const hp = off2.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = P.hp; node.connect(hp); node = hp; }
+    const comp = off2.createDynamicsCompressor(); node.connect(comp); comp.connect(off2.destination); s2.start();
     const out = (await off2.startRendering()).getChannelData(0);
-    // normalizza e toglie il silenzio iniziale/finale
     let peak = 0; for (let i = 0; i < out.length; i++) peak = Math.max(peak, Math.abs(out[i]));
     const g = peak > 0 ? 0.95 / peak : 1, th = 0.003;
     let a = 0, b = out.length;
@@ -544,46 +680,65 @@ const Fonetica = (() => {
     for (let i = 0, o = 44; i < n; i++, o += 2) { const s = Math.max(-1, Math.min(1, d[i])); v.setInt16(o, s < 0 ? s * 0x8000 : s * 0x7fff, true); }
     return new Blob([ab], { type: "audio/wav" });
   }
+  async function makeShareFile(d) {
+    const stamp = "stanza-rossa-" + new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
+    try {
+      if (await OggOpus.supported()) {
+        const ogg = await OggOpus.encode(await resample(d, SR, 48000));
+        const f = new File([ogg], stamp + ".ogg", { type: "audio/ogg" });
+        if (!navigator.canShare || navigator.canShare({ files: [f] })) return f;
+      }
+    } catch {}
+    return new File([toWav(d)], stamp + ".wav", { type: "audio/wav" });
+  }
   function draw(d) {
     const c = $("wave"), dpr = devicePixelRatio || 1, w = Math.max(1, c.clientWidth * dpr), h = c.clientHeight * dpr;
     c.width = w; c.height = h;
-    const g = c.getContext("2d"), step = Math.max(1, Math.floor(d.length / w));
+    const g = c.getContext("2d"), st = Math.max(1, Math.floor(d.length / w));
     g.fillStyle = "#d9b36c";
     for (let x = 0; x < w; x++) {
-      let m = 0; for (let i = x * step, e = i + step; i < e && i < d.length; i++) m = Math.max(m, Math.abs(d[i]));
+      let m = 0; for (let i = x * st, e = i + st; i < e && i < d.length; i++) m = Math.max(m, Math.abs(d[i]));
       const bh = Math.max(1, m * h); g.fillRect(x, (h - bh) / 2, 1, bh);
     }
   }
+  let processRun = 0;
   async function process(autoplay) {
+    const run = ++processRun;
     stopPlay();
     $("share").disabled = $("play4").disabled = true;
     $("st4").textContent = "Passo nella stanza rossa…";
     try {
-      final = await effect(mimicAudio);
-      wavFile = new File([toWav(final)], "stanza-rossa-" + new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-") + ".wav", { type: "audio/wav" });
-      draw(final);
-      $("st4").textContent = (final.length / SR).toFixed(1) + " s · pronto";
-      $("share").disabled = $("play4").disabled = false;
+      const out = await effect(mimicAudio);
+      if (run !== processRun) return;
+      final = out; draw(final);
+      $("play4").disabled = false;
       if (autoplay) playData(final, { btn: $("play4"), label: "▶ Riascolta" });
-    } catch { $("st4").textContent = "Elaborazione non riuscita, riprova."; }
+      $("st4").textContent = "Preparo il file…";
+      const f = await makeShareFile(final);
+      if (run !== processRun) return;
+      shareFile = f;
+      const kb = f.size / 1024;
+      $("st4").textContent = (final.length / SR).toFixed(1) + " s · " + (kb > 1024 ? (kb / 1024).toFixed(1) + " MB" : Math.round(kb) + " KB") + " · pronto";
+      $("share").disabled = false;
+    } catch { if (run === processRun) $("st4").textContent = "Elaborazione non riuscita, riprova."; }
   }
   $("play4").onclick = () => { if (playing) stopPlay(); else playData(final, { btn: $("play4"), label: "▶ Riascolta" }); };
-  $("redo3").onclick = () => { mimicAudio = final = wavFile = null; go(3); };
-  $("restart").onclick = () => { phraseAudio = mimicAudio = final = wavFile = null; setPhrase(""); $("live1").textContent = ""; go(1); };
+  $("redo3").onclick = () => { mimicAudio = final = shareFile = null; go(3); };
+  $("restart").onclick = () => { phraseAudio = phraseRev = mimicAudio = final = shareFile = null; $("phrase").value = ""; updateBack(); go(1); };
   $("share").onclick = async () => {
-    if (!wavFile) return; stopPlay();
+    if (!shareFile) return; stopPlay();
     const st = $("st4");
-    if (navigator.canShare && navigator.canShare({ files: [wavFile] })) {
-      try { await navigator.share({ files: [wavFile] }); }
+    if (navigator.canShare && navigator.canShare({ files: [shareFile] })) {
+      try { await navigator.share({ files: [shareFile] }); }
       catch (err) { if (!err || err.name !== "AbortError") st.textContent = "Condivisione non riuscita, riprova."; }
     } else {
-      const a = document.createElement("a"); a.href = URL.createObjectURL(wavFile); a.download = wavFile.name;
+      const a = document.createElement("a"); a.href = URL.createObjectURL(shareFile); a.download = shareFile.name;
       document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
       st.textContent = "Salvato nei Download. In WhatsApp: graffetta → Audio.";
     }
   };
 
-  window.__fonetica = Fonetica; // per prove
+  window.__test = { Fonetica, OggOpus };
   go(1);
 })();
 </script>

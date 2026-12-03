@@ -1,5 +1,5 @@
 // Service worker: tiene l'app in cache per usarla offline.
-const CACHE = "stanza-rossa-v4";
+const CACHE = "stanza-rossa-v5";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./whisper-worker.js", "./icon-192.png", "./icon-512.png"];
 // Oltre ai file dell'app, salvo la libreria di trascrizione e i font.
 // I file del modello vocale (huggingface) li salva già la libreria: qui non li tocco.

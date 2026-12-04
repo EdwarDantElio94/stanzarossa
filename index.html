@@ -67,6 +67,9 @@ h1{font-family:var(--display);font-weight:700;font-style:italic;font-size:clamp(
 .field > label,.lab{font-size:.8rem;font-family:var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--brass)}
 textarea{width:100%;min-height:72px;resize:vertical;font:1.05rem/1.4 var(--body);color:var(--ink);background:rgba(0,0,0,.35);border:1px solid rgba(243,230,220,.3);border-radius:4px;padding:10px 12px}
 textarea:focus{outline:2px solid var(--brass);outline-offset:1px}
+select{width:100%;font:1rem var(--body);color:var(--ink);background:rgba(0,0,0,.35);border:1px solid rgba(243,230,220,.3);border-radius:4px;padding:10px 12px;accent-color:var(--brass)}
+select option{color:#111;background:#eee}
+select:focus{outline:2px solid var(--brass);outline-offset:1px}
 
 /* trascrizione */
 .tx{display:flex;flex-direction:column;gap:8px;width:100%}
@@ -277,6 +280,7 @@ details.fine .ctl input[type=range]{grid-column:1/-1;width:100%;accent-color:var
       </fieldset>
       <div class="actions">
         <button class="act share" id="share" type="button">Condividi su WhatsApp</button>
+        <button class="act ghost" id="save4" type="button">⬇ Salva sul telefono</button>
         <button class="act gold" id="play4" type="button">▶ Riascolta</button>
         <button class="act ghost" id="redo3" type="button">Rifai l'imitazione</button>
         <button class="link" id="restart" type="button">Nuova frase</button>
@@ -327,6 +331,7 @@ details.fine .ctl input[type=range]{grid-column:1/-1;width:100%;accent-color:var
         </details>
         <div class="actions">
           <button class="act share" id="rShare" type="button">Condividi su WhatsApp</button>
+          <button class="act ghost" id="rSave" type="button">⬇ Salva sul telefono</button>
           <button class="act gold" id="rPlay" type="button">▶ Riascolta</button>
           <button class="act ghost" id="rAgain" type="button">● Nuova registrazione</button>
         </div>
@@ -379,6 +384,10 @@ details.fine .ctl input[type=range]{grid-column:1/-1;width:100%;accent-color:var
             <label class="preset"><input type="radio" name="lfx" value="annunciatore"><span>Annunciatore</span></label>
           </div>
         </fieldset>
+        <div class="field">
+          <label for="lFx2">Aggiungi un secondo effetto</label>
+          <select id="lFx2"><option value="">Nessuno</option></select>
+        </div>
         <details class="fine" id="lFine">
           <summary>Intensità</summary>
           <div class="opts">
@@ -388,6 +397,7 @@ details.fine .ctl input[type=range]{grid-column:1/-1;width:100%;accent-color:var
         </details>
         <div class="actions">
           <button class="act share" id="lShare" type="button">Condividi su WhatsApp</button>
+          <button class="act ghost" id="lSave" type="button">⬇ Salva sul telefono</button>
           <button class="act gold" id="lPlay" type="button">▶ Riascolta</button>
           <button class="act ghost" id="lOrig" type="button">Ascolta l'originale</button>
           <button class="act ghost" id="lAgain" type="button">● Nuova registrazione</button>
@@ -920,7 +930,7 @@ const OggOpus = (() => {
   async function process(autoplay) {
     const run = ++processRun;
     stopPlay();
-    $("share").disabled = $("play4").disabled = true;
+    $("share").disabled = $("save4").disabled = $("play4").disabled = true;
     $("st4").textContent = "Passo nella stanza rossa…";
     try {
       const out = await effect(mimicAudio);
@@ -934,12 +944,20 @@ const OggOpus = (() => {
       shareFile = f;
       const kb = f.size / 1024;
       $("st4").textContent = (final.length / SR).toFixed(1) + " s · " + (kb > 1024 ? (kb / 1024).toFixed(1) + " MB" : Math.round(kb) + " KB") + " · pronto";
-      $("share").disabled = false;
+      $("share").disabled = $("save4").disabled = false;
     } catch { if (run === processRun) $("st4").textContent = "Elaborazione non riuscita, riprova."; }
   }
   $("play4").onclick = () => { if (playing) stopPlay(); else playData(final, { btn: $("play4"), label: "▶ Riascolta" }); };
   $("redo3").onclick = () => { mimicAudio = final = shareFile = null; go(3); };
   $("restart").onclick = () => { mimicAudio = final = shareFile = null; $("phrase").value = ""; updateBack(); go(2); };
+  // scarica il file nella cartella Download del telefono
+  function saveFile(file, st) {
+    if (!file) return;
+    const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = file.name;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+    st.textContent = "Salvato nei Download: " + file.name;
+  }
+  $("save4").onclick = () => saveFile(shareFile, $("st4"));
   $("share").onclick = async () => {
     if (!shareFile) return; stopPlay();
     const st = $("st4");
@@ -1069,7 +1087,7 @@ const OggOpus = (() => {
   async function rProcess(autoplay) {
     const run = ++rRun;
     stopPlay(); rShow(true);
-    $("rShare").disabled = $("rPlay").disabled = true;
+    $("rShare").disabled = $("rSave").disabled = $("rPlay").disabled = true;
     $("rSt").textContent = "Scaldo le valvole…";
     try {
       const out = await radioEffect(rOriginal);
@@ -1083,7 +1101,7 @@ const OggOpus = (() => {
       rFile = f;
       const kb = f.size / 1024;
       $("rSt").textContent = (rFinal.length / SR).toFixed(1) + " s · " + (kb > 1024 ? (kb / 1024).toFixed(1) + " MB" : Math.round(kb) + " KB") + " · pronto";
-      $("rShare").disabled = false;
+      $("rShare").disabled = $("rSave").disabled = false;
     } catch { if (run === rRun) $("rSt").textContent = "Elaborazione non riuscita, riprova."; }
   }
   $("rRec").onclick = () => record($("rRec"), $("rSt1"), async data => { rOriginal = data; await rProcess(true); });
@@ -1104,6 +1122,7 @@ const OggOpus = (() => {
   };
   $("rPlay").onclick = () => { if (playing) stopPlay(); else playData(rFinal, { btn: $("rPlay"), label: "▶ Riascolta" }); };
   $("rAgain").onclick = () => { stopPlay(); rOriginal = rFinal = rFile = null; rShow(false); };
+  $("rSave").onclick = () => saveFile(rFile, $("rSt"));
   $("rShare").onclick = async () => {
     if (!rFile) return; stopPlay();
     if (navigator.canShare && navigator.canShare({ files: [rFile] })) {
@@ -1132,21 +1151,14 @@ const OggOpus = (() => {
     $("lAmtO").textContent = $("lAmt").value + "%";
   })();
   const currentFx = () => document.querySelector("input[name=lfx]:checked").value;
+  // secondo effetto (facoltativo), applicato sopra il primo
+  Object.entries(FX_NAMES).forEach(([k, n]) => { const o = document.createElement("option"); o.value = k; o.textContent = n; $("lFx2").appendChild(o); });
+  { const f2 = store.get("sr-lfx2"); if (f2 && FX_NAMES[f2]) $("lFx2").value = f2; }
+  const secondFx = () => $("lFx2").value;
+  const fxLabel = () => FX_NAMES[currentFx()] + (secondFx() ? " + " + FX_NAMES[secondFx()] : "");
+  const fxSlug = () => currentFx() + (secondFx() ? "-" + secondFx() : "");
 
   // --- mattoncini ---
-  // tono più alto/basso mantenendo la stessa velocità (granulare, overlap-add)
-  function pitchShift(x, r) {
-    const N = 2048, H = 512, out = new Float32Array(x.length + N), w = new Float32Array(N);
-    for (let i = 0; i < N; i++) w[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / N);
-    for (let pos = 0; pos < x.length; pos += H) {
-      for (let i = 0; i < N; i++) {
-        const src = pos + i * r, j = Math.floor(src);
-        if (j + 1 >= x.length) break;
-        out[pos + i] += (x[j] + (x[j + 1] - x[j]) * (src - j)) * w[i] * 0.5;
-      }
-    }
-    return out.subarray(0, x.length);
-  }
   // inversione a piccoli pezzi: suona al contrario ma resta in parte comprensibile
   function localReverse(x, seconds) {
     const N = Math.max(64, Math.round(seconds * SR)), hop = N >> 1, y = new Float32Array(x.length);
@@ -1179,6 +1191,11 @@ const OggOpus = (() => {
     }
     for (let i = 0; i < outLen; i++) if (norm[i] > 1e-3) out[i] /= Math.max(norm[i], 0.5);
     return out.subarray(0, outLen);
+  }
+  // tono più basso/alto con la stessa durata: accorcio/allungo con WSOLA, poi cambio velocità
+  async function pitchShiftHQ(x, r) {
+    const y = await renderFx(wsola(x, r), (off, src) => src, { rate: r, tail: 0 });
+    return y.length > x.length ? y.subarray(0, x.length) : y;
   }
   // grafo Web Audio offline: build(off, src) restituisce il nodo finale
   async function renderFx(x, build, { tail = 0.5, rate = 1, pre = 0 } = {}) {
@@ -1236,11 +1253,11 @@ const OggOpus = (() => {
       return renderFx(x, (off, src) => chain(src, mkFilter(off, "highshelf", 3000, 0.7, 3), mkFilter(off, "highpass", 200)), { rate: 1.3 + a * 0.5, tail: 0.1 });
     },
     async mostro(x, a) {
-      const low = pitchShift(x, 0.78 - a * 0.25);
-      return renderFx(low, (off, src) => withVerb(off, chain(src, mkFilter(off, "lowshelf", 200, 0.7, 6), mkFilter(off, "lowpass", 3200), off.createDynamicsCompressor()), 1.2, 0.2 + a * 0.15), { rate: 0.94, tail: 1.3 });
+      const r = 0.78 - a * 0.25;
+      return renderFx(wsola(x, r), (off, src) => withVerb(off, chain(src, mkFilter(off, "lowshelf", 200, 0.7, 6), mkFilter(off, "lowpass", 3200), off.createDynamicsCompressor()), 1.2, 0.2 + a * 0.15), { rate: r * 0.94, tail: 1.3 });
     },
     async demone(x, a) {
-      const oct = pitchShift(x, 0.5), layered = mix(x, oct, 0.7 + a * 0.6);
+      const oct = await pitchShiftHQ(x, 0.5), layered = mix(x, oct, 0.7 + a * 0.6);
       return renderFx(layered, (off, src) => withVerb(off, chain(src, mkFilter(off, "lowshelf", 180, 0.7, 5), mkGain(off, 1.3), mkShaper(off, 2 + a * 6), mkFilter(off, "lowpass", 5000), off.createDynamicsCompressor()), 2.4, 0.25 + a * 0.2, 2.5), { tail: 2.5 });
     },
     async alieno(x, a) {
@@ -1370,8 +1387,11 @@ const OggOpus = (() => {
     }
   };
 
+  const normPeak = d => { let p = 0; for (let i = 0; i < d.length; i++) p = Math.max(p, Math.abs(d[i])); if (p > 0) for (let i = 0; i < d.length; i++) d[i] *= 0.9 / p; return d; };
   async function labEffect(x) {
-    const out = await FX[currentFx()](x, +$("lAmt").value / 100);
+    const amt = +$("lAmt").value / 100;
+    let out = await FX[currentFx()](x, amt);
+    if (secondFx()) out = await FX[secondFx()](normPeak(out), amt);
     // normalizza e toglie il silenzio finale
     let peak = 0; for (let i = 0; i < out.length; i++) peak = Math.max(peak, Math.abs(out[i]));
     const g = peak > 0 ? 0.95 / peak : 1;
@@ -1383,30 +1403,32 @@ const OggOpus = (() => {
   async function lProcess(autoplay) {
     const run = ++lRun;
     stopPlay(); lShow(true);
-    $("lShare").disabled = $("lPlay").disabled = true;
-    $("lSt").textContent = "Applico " + FX_NAMES[currentFx()] + "…";
+    $("lShare").disabled = $("lSave").disabled = $("lPlay").disabled = true;
+    $("lSt").textContent = "Applico " + fxLabel() + "…";
     try {
       const out = await labEffect(lOriginal);
       if (run !== lRun) return;
       lFinal = out; draw(lFinal, $("lWave"));
       $("lPlay").disabled = false;
       if (autoplay) playData(lFinal, { btn: $("lPlay"), label: "▶ Riascolta" });
-      $("lSt").textContent = FX_NAMES[currentFx()] + " · preparo il file…";
-      const f = await makeShareFile(lFinal, "laboratorio-" + currentFx());
+      $("lSt").textContent = fxLabel() + " · preparo il file…";
+      const f = await makeShareFile(lFinal, "laboratorio-" + fxSlug());
       if (run !== lRun) return;
       lFile = f;
       const kb = f.size / 1024;
-      $("lSt").textContent = FX_NAMES[currentFx()] + " · " + (lFinal.length / SR).toFixed(1) + " s · " + (kb > 1024 ? (kb / 1024).toFixed(1) + " MB" : Math.round(kb) + " KB") + " · pronto";
-      $("lShare").disabled = false;
+      $("lSt").textContent = fxLabel() + " · " + (lFinal.length / SR).toFixed(1) + " s · " + (kb > 1024 ? (kb / 1024).toFixed(1) + " MB" : Math.round(kb) + " KB") + " · pronto";
+      $("lShare").disabled = $("lSave").disabled = false;
     } catch (e) { if (run === lRun) $("lSt").textContent = "Elaborazione non riuscita, riprova."; }
   }
   $("lRec").onclick = () => record($("lRec"), $("lSt1"), async data => { lOriginal = data; await lProcess(true); });
   $("lFx").addEventListener("change", e => { store.set("sr-lfx", e.target.value); if (lOriginal) lProcess(true); });
+  $("lFx2").addEventListener("change", () => { store.set("sr-lfx2", secondFx()); if (lOriginal) lProcess(true); });
   $("lAmt").addEventListener("input", () => { $("lAmtO").textContent = $("lAmt").value + "%"; });
   $("lAmt").addEventListener("change", () => { store.set("sr-lamt", $("lAmt").value); if (lOriginal) lProcess(true); });
   $("lPlay").onclick = () => { if (playing) stopPlay(); else playData(lFinal, { btn: $("lPlay"), label: "▶ Riascolta" }); };
   $("lOrig").onclick = () => { if (playing) stopPlay(); else playData(lOriginal, { btn: $("lOrig"), label: "Ascolta l'originale" }); };
   $("lAgain").onclick = () => { stopPlay(); lOriginal = lFinal = lFile = null; lShow(false); };
+  $("lSave").onclick = () => saveFile(lFile, $("lSt"));
   $("lShare").onclick = async () => {
     if (!lFile) return; stopPlay();
     if (navigator.canShare && navigator.canShare({ files: [lFile] })) {
@@ -1481,7 +1503,7 @@ const OggOpus = (() => {
   $("shCancel").onclick = () => { sharedBlob = null; $("sharedDlg").close(); };
 
   /* ---------- impostazioni ---------- */
-  const APP_VERSION = "2.2 · 4 dicembre 2026";
+  const APP_VERSION = "2.3 · 4 dicembre 2026";
   const fmtBytes = b => b >= 1048576 ? (b / 1048576).toFixed(1) + " MB" : Math.round(b / 1024) + " KB";
   async function modelSize() {
     try {
@@ -1522,7 +1544,7 @@ const OggOpus = (() => {
     document.querySelector("input[name=rpreset][value=showman]").checked = true;
     ["rNoise", "rTune", "optCountdown", "optAutostop"].forEach(id => $(id).checked = true);
     $("rTone").value = "1.07"; $("rEcho").value = "100"; $("rBright").value = "0"; fineLabels();
-    $("lAmt").value = "70"; $("lAmtO").textContent = "70%"; document.querySelector("input[name=lfx][value=robot]").checked = true;
+    $("lAmt").value = "70"; $("lAmtO").textContent = "70%"; document.querySelector("input[name=lfx][value=robot]").checked = true; $("lFx2").value = "";
     $("setMsg").textContent = "Preferenze ripristinate.";
   };
 

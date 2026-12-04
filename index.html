@@ -219,36 +219,23 @@ details.fine .ctl input[type=range]{grid-column:1/-1;width:100%;accent-color:var
 
   <div class="tabpane" id="paneLoggia" role="tabpanel" aria-labelledby="tabLoggia">
   <ol class="steps" id="steps" aria-label="Passi">
-    <li data-s="1">Frase</li>
-    <li data-s="2">Al contrario</li>
+    <li data-s="2">Frase</li>
     <li data-s="3">Imitazione</li>
     <li data-s="4">Risultato</li>
   </ol>
 
   <div class="stage">
 
-    <!-- PASSO 1 -->
-    <section class="view" id="v1">
-      <h2>Registra la tua frase</h2>
-      <p class="hint">Parla normalmente, in modo chiaro. Max 60 secondi.</p>
-      <button class="big" id="rec1" type="button"><span class="dot"></span><span class="lbl">Registra</span></button>
-      <div class="meter" id="meter1" hidden data-state="ok"><div class="track"><i></i></div><span></span></div>
-      <p class="status" id="st1"></p>
-    </section>
-
-    <!-- PASSO 2 -->
-    <section class="view" id="v2" hidden>
-      <h2>Ecco come si dice al contrario</h2>
+    <!-- PASSO 1: frase scritta -->
+    <section class="view" id="v2">
+      <h2>Scrivi la tua frase</h2>
 
       <div class="field">
-        <label for="phrase">La tua frase (puoi correggerla)</label>
-        <textarea id="phrase" placeholder="Scrivi qui la frase che hai detto"></textarea>
+        <label for="phrase">La tua frase</label>
+        <textarea id="phrase" placeholder="Scrivi qui la frase da dire al contrario"></textarea>
         <div class="tx">
-          <div class="bar" id="txBar" hidden><i></i></div>
           <p class="status" id="st2" style="text-align:left"></p>
           <div class="row">
-            <button class="pill gold" id="txOffline" type="button" hidden>Scarica trascrizione offline (~80 MB, una volta sola)</button>
-            <button class="pill" id="txRetry" type="button" hidden>Trascrivi di nuovo</button>
             <button class="pill" id="txDictate" type="button" hidden>🎤 Detta la frase</button>
           </div>
         </div>
@@ -259,13 +246,8 @@ details.fine .ctl input[type=range]{grid-column:1/-1;width:100%;accent-color:var
         <div class="backwards empty" id="back2">Il testo al contrario apparirà qui</div>
       </div>
       <p class="legend">Calca la voce sulla sillaba <b>sottolineata</b>.</p>
-      <div class="row">
-        <button class="pill gold" id="play2" type="button">▶ Ascolta al contrario</button>
-        <button class="pill" id="slow2" type="button" aria-pressed="false">Lenta: no</button>
-      </div>
       <div class="actions">
         <button class="act gold" id="next2" type="button">Avanti: registra al contrario →</button>
-        <button class="link" id="redo1" type="button">Rifai la frase</button>
       </div>
     </section>
 
@@ -273,12 +255,11 @@ details.fine .ctl input[type=range]{grid-column:1/-1;width:100%;accent-color:var
     <section class="view" id="v3" hidden>
       <h2>Leggi ad alta voce</h2>
       <div class="backwards" id="back3"></div>
-      <p class="hint">Sillaba per sillaba, calcando quelle sottolineate. Con l'aiuto audio il testo si illumina mentre ascolti.</p>
+      <p class="hint">Sillaba per sillaba, calcando quelle sottolineate.</p>
       <button class="big" id="rec3" type="button"><span class="dot"></span><span class="lbl">Registra</span></button>
       <div class="meter" id="meter3" hidden data-state="ok"><div class="track"><i></i></div><span></span></div>
       <p class="status" id="st3"></p>
       <div class="row">
-        <button class="pill" id="play3" type="button">▶ Aiuto audio</button>
         <button class="link" id="back23" type="button">← Indietro</button>
       </div>
     </section>
@@ -429,7 +410,6 @@ details.fine .ctl input[type=range]{grid-column:1/-1;width:100%;accent-color:var
   <p id="sharedInfo">Cosa vuoi farci?</p>
   <div class="actions">
     <button class="act gold" id="shRadio" type="button">Radio anni '30<span class="opt-sub">trasformalo subito in voce radiofonica</span></button>
-    <button class="act gold" id="shPhrase" type="button">Stanza Rossa: usalo come frase<span class="opt-sub">trascrivo e ti preparo il testo al contrario</span></button>
     <button class="act gold" id="shLab" type="button">Laboratorio<span class="opt-sub">provaci sopra tutti gli effetti</span></button>
     <button class="act ghost" id="shDirect" type="button">Stanza Rossa: rigiralo e basta<span class="opt-sub">se è già stato detto al contrario</span></button>
     <button class="link" id="shCancel" type="button">Annulla</button>
@@ -444,14 +424,14 @@ details.fine .ctl input[type=range]{grid-column:1/-1;width:100%;accent-color:var
     <label class="toggle" style="border:0">Stop automatico quando smetti di parlare<input type="checkbox" id="optAutostop" checked></label>
   </div>
   <div class="set-row"><span>Spazio usato dall'app</span><b id="setUsage">…</b></div>
-  <div class="set-block">
-    <div class="set-row" style="border:0;padding:0"><span>Trascrizione offline</span><b id="setModel">…</b></div>
+  <div class="set-block" id="setModelBlock" hidden>
+    <div class="set-row" style="border:0;padding:0"><span>Vecchia trascrizione offline</span><b id="setModel">…</b></div>
     <div class="row"><button class="pill" id="setDelModel" type="button">Cancella il modello</button></div>
-    <p class="set-note">Libera circa 80 MB. Potrai riscaricarlo dal passo 2 della Stanza Rossa.</p>
+    <p class="set-note">L'app non la usa più: cancellala per liberare spazio.</p>
   </div>
   <div class="set-block">
     <div class="row"><button class="pill" id="setReset" type="button">Ripristina le preferenze</button></div>
-    <p class="set-note">Torna a preset, interruttori e scheda iniziali. Non cancella il modello.</p>
+    <p class="set-note">Torna a preset, interruttori e scheda iniziali.</p>
   </div>
   <div class="set-block">
     <span>Ricevere vocali da WhatsApp</span>
@@ -666,15 +646,15 @@ const OggOpus = (() => {
 (() => {
   const MAX = 60, SR = 44100;
   const $ = id => document.getElementById(id);
-  let ctx, phraseAudio = null, phraseRev = null, mimicAudio = null, final = null, shareFile = null, playing = null;
+  let ctx, mimicAudio = null, final = null, shareFile = null, playing = null;
   const AC = () => (ctx ||= new (window.AudioContext || window.webkitAudioContext)());
   const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
 
   // ---------- navigazione ----------
-  let step = 1;
+  let step = 2;
   function go(n) {
     stopPlay(); step = n;
-    [1, 2, 3, 4].forEach(i => { $("v" + i).hidden = i !== n; });
+    [2, 3, 4].forEach(i => { $("v" + i).hidden = i !== n; });
     document.querySelectorAll("#steps li").forEach(li => { const s = +li.dataset.s; li.className = s === n ? "now" : s < n ? "done" : ""; });
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -695,13 +675,6 @@ const OggOpus = (() => {
     const s = off.createBufferSource(); s.buffer = buf; s.connect(off.destination); s.start();
     return (await off.startRendering()).getChannelData(0).slice();
   }
-  function speechSpan(d) {
-    let peak = 0; for (let i = 0; i < d.length; i++) peak = Math.max(peak, Math.abs(d[i]));
-    const th = peak * 0.08; let a = 0, b = d.length;
-    while (a < b && Math.abs(d[a]) < th) a++;
-    while (b > a && Math.abs(d[b - 1]) < th) b--;
-    return { a: a / SR, b: b / SR, dur: d.length / SR };
-  }
 
   // ---------- schermo sempre acceso mentre registri o ascolti ----------
   let wakeLock = null;
@@ -718,26 +691,24 @@ const OggOpus = (() => {
 
   function stopPlay() {
     if (playing) { try { playing.stop(); } catch {} playing = null; }
-    karaoke = null; paintKaraoke(-1);
-    $("play2").textContent = "▶ Ascolta al contrario"; $("play3").textContent = "▶ Aiuto audio"; $("play4").textContent = "▶ Riascolta"; $("rPlay").textContent = "▶ Riascolta"; $("lPlay").textContent = "▶ Riascolta"; $("lOrig").textContent = "Ascolta l'originale";
+    $("play4").textContent = "▶ Riascolta"; $("rPlay").textContent = "▶ Riascolta"; $("lPlay").textContent = "▶ Riascolta"; $("lOrig").textContent = "Ascolta l'originale";
     updateWake();
   }
-  function playData(data, { loop = false, rate = 1, btn, label, kara = false }) {
+  function playData(data, { loop = false, rate = 1, btn, label }) {
     stopPlay();
     const a = AC(); a.resume();
     const src = a.createBufferSource(); src.buffer = makeBuf(a, data); src.loop = loop; src.playbackRate.value = rate;
     src.connect(a.destination);
-    src.onended = () => { if (playing === src) { playing = null; karaoke = null; paintKaraoke(-1); btn.textContent = label; updateWake(); } };
+    src.onended = () => { if (playing === src) { playing = null; btn.textContent = label; updateWake(); } };
     src.start(); playing = src; btn.textContent = "■ Stop";
     updateWake();
-    if (kara && phraseSpan) { karaoke = { t0: a.currentTime, rate, loop, ...phraseSpan }; requestAnimationFrame(tickKaraoke); }
   }
 
   // ---------- registratore: volume, conto alla rovescia, stop automatico ----------
   let recorder = null, counting = null;
-  const METERS = { rec1: "meter1", rec3: "meter3", rRec: "meterR", lRec: "meterL" };
+  const METERS = { rec3: "meter3", rRec: "meterR", lRec: "meterL" };
   // pausa dopo cui la registrazione si ferma da sola (nella lettura al contrario si va più piano)
-  const SILENCE = { rec1: 1.8, rec3: 2.6, rRec: 1.8, lRec: 1.8 };
+  const SILENCE = { rec3: 2.6, rRec: 1.8, lRec: 1.8 };
   const optOn = k => store.get(k) !== "0"; // attivi di base
   function startMeter(stream, el, onLevel) {
     const a = AC(), srcN = a.createMediaStreamSource(stream), an = a.createAnalyser();
@@ -816,112 +787,35 @@ const OggOpus = (() => {
     updateWake();
   }
 
-  // ---------- testo al contrario + accento + karaoke ----------
-  let reversedWords = [], sylEls = [], phraseSpan = null, karaoke = null;
+  // ---------- testo al contrario + accento ----------
+  let reversedWords = [];
   function renderBack(box, emptyMsg) {
     box.textContent = "";
-    if (!reversedWords.length) { box.classList.add("empty"); box.textContent = emptyMsg; return []; }
+    if (!reversedWords.length) { box.classList.add("empty"); box.textContent = emptyMsg; return; }
     box.classList.remove("empty");
-    const els = [];
     let chars = 0;
     reversedWords.forEach(w => {
       const span = document.createElement("span"); span.className = "w";
       w.syl.forEach((s, i) => {
         if (i) span.appendChild(document.createTextNode("‑"));
         const e = document.createElement("span"); e.className = "s" + (i === w.stress ? " acc" : ""); e.textContent = s;
-        span.appendChild(e); els.push(e); chars += s.length + 1;
+        span.appendChild(e); chars += s.length + 1;
       });
       box.appendChild(span);
     });
     box.classList.toggle("small", chars > 55);
-    return els;
   }
   function updateBack() {
     reversedWords = Fonetica.words($("phrase").value);
-    sylEls = [renderBack($("back2"), "Il testo al contrario apparirà qui"),
-              renderBack($("back3"), "Nessun testo: puoi comunque registrare usando l'aiuto audio.")];
+    renderBack($("back2"), "Il testo al contrario apparirà qui");
+    renderBack($("back3"), "Nessun testo: torna indietro e scrivi la frase.");
+    if (reversedWords.length) $("st2").textContent = "";
   }
-  // karaoke approssimato: distribuisce le sillabe sul tratto parlato, con una piccola pausa tra le parole
-  function unitsMap() {
-    const map = []; let u = 0;
-    reversedWords.forEach((w, wi) => { if (wi) u += 0.6; w.syl.forEach(() => { map.push(u); u += 1; }); });
-    return { map, total: u };
-  }
-  function paintKaraoke(idx) {
-    sylEls.forEach(list => list.forEach((e, i) => {
-      e.classList.toggle("lit", i === idx);
-      e.classList.toggle("past", idx >= 0 && i < idx);
-    }));
-  }
-  function tickKaraoke() {
-    if (!karaoke || !playing) return;
-    let t = (AC().currentTime - karaoke.t0) * karaoke.rate;
-    if (karaoke.loop) t %= karaoke.dur;
-    const { map, total } = unitsMap();
-    let idx = -1;
-    if (map.length && t >= karaoke.a && t <= karaoke.b) {
-      const pos = (t - karaoke.a) / Math.max(0.01, karaoke.b - karaoke.a) * total;
-      for (let i = 0; i < map.length; i++) if (pos >= map[i]) idx = i;
-    }
-    paintKaraoke(idx);
-    requestAnimationFrame(tickKaraoke);
-  }
-  $("phrase").addEventListener("input", () => { userTyped = true; updateBack(); });
+  $("phrase").addEventListener("input", updateBack);
 
-  /* ---------- trascrizione ----------
-     1) offline sul telefono (Whisper), se il modello è già scaricato parte da sola
-     2) "Detta la frase": riconoscimento vocale di Chrome (serve internet) */
-  let userTyped = false, worker = null, workerReady = false, txBusy = false;
-  const MODEL_KEY = "sr-whisper-ok";
-  function txUI({ msg = "", bar = null, offline = false, retry = false, dictate = true } = {}) {
-    $("st2").textContent = msg;
-    $("txBar").hidden = bar === null; if (bar !== null) $("txBar").firstElementChild.style.width = Math.round(bar * 100) + "%";
-    $("txOffline").hidden = !offline; $("txRetry").hidden = !retry; $("txDictate").hidden = !dictate || !SpeechRec;
-  }
-  function getWorker() {
-    if (worker) return worker;
-    worker = new Worker("whisper-worker.js", { type: "module" });
-    return worker;
-  }
-  function whisper(type, payload) {
-    return new Promise((resolve, reject) => {
-      const w = getWorker(), id = Math.random().toString(36).slice(2);
-      const onMsg = e => {
-        const m = e.data; if (m.id && m.id !== id) return;
-        if (m.type === "progress") { if (!workerReady) txUI({ msg: "Scarico il modello… " + (m.total ? Math.round(m.loaded / m.total * 100) + "%" : ""), bar: m.total ? m.loaded / m.total : 0, dictate: false }); return; }
-        if (m.type === "working") { txUI({ msg: "Trascrivo…", dictate: false }); return; }
-        if (m.type === "ready" || m.type === "result") { w.removeEventListener("message", onMsg); workerReady = true; resolve(m); }
-        if (m.type === "error") { w.removeEventListener("message", onMsg); reject(new Error(m.message)); }
-      };
-      w.addEventListener("message", onMsg);
-      w.postMessage({ type, id, ...payload });
-    });
-  }
-  async function transcribeOffline() {
-    if (txBusy || !phraseAudio) return;
-    txBusy = true;
-    try {
-      txUI({ msg: workerReady ? "Trascrivo…" : "Preparo la trascrizione…", dictate: false });
-      const audio16 = await resample(phraseAudio, SR, 16000);
-      const r = await whisper("run", { audio: audio16 });
-      store.set(MODEL_KEY, "1");
-      const text = (r.text || "").replace(/^[\s"“]+|[\s"”]+$/g, "");
-      if (text && !userTyped) { $("phrase").value = text; updateBack(); }
-      txUI({ msg: text ? "Trascritto sul telefono: controlla e correggi se serve." : "Non ho capito le parole: riprova o scrivi tu la frase.", retry: true });
-    } catch (err) {
-      const offline = !navigator.onLine;
-      txUI({ msg: offline && !store.get(MODEL_KEY) ? "Per scaricare la trascrizione offline serve internet la prima volta. Intanto scrivi tu la frase." : "Trascrizione non riuscita. Riprova o scrivi tu la frase.", offline: !store.get(MODEL_KEY), retry: !!store.get(MODEL_KEY) });
-    } finally { txBusy = false; }
-  }
-  function startTranscription() {
-    userTyped = false;
-    if (store.get(MODEL_KEY)) transcribeOffline();
-    else txUI({ msg: "Scrivi la frase, oppure scarica la trascrizione automatica offline: poi funzionerà da sola, anche senza internet.", offline: true });
-  }
-  $("txOffline").onclick = () => transcribeOffline();
-  $("txRetry").onclick = () => { userTyped = false; transcribeOffline(); };
-
+  // "Detta la frase": riconoscimento vocale di Chrome (serve internet), in alternativa alla tastiera
   const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  $("txDictate").hidden = !SpeechRec;
   let dictating = null;
   $("txDictate").onclick = () => {
     if (dictating) { dictating.stop(); return; }
@@ -929,33 +823,21 @@ const OggOpus = (() => {
     const r = new SpeechRec(); dictating = r;
     r.lang = "it-IT"; r.interimResults = true; r.continuous = false;
     let got = "";
-    r.onresult = e => { got = Array.from(e.results).map(x => x[0].transcript).join(" ").trim(); $("phrase").value = got; userTyped = true; updateBack(); };
+    r.onresult = e => { got = Array.from(e.results).map(x => x[0].transcript).join(" ").trim(); $("phrase").value = got; updateBack(); };
     r.onerror = e => { $("st2").textContent = e.error === "network" ? "La dettatura ha bisogno di internet." : e.error === "not-allowed" ? "Consenti il microfono per dettare." : "Dettatura non riuscita, riprova."; };
     r.onend = () => { dictating = null; $("txDictate").textContent = "🎤 Detta la frase"; if (got) $("st2").textContent = "Dettato: controlla e correggi se serve."; };
-    try { r.start(); $("txDictate").textContent = "■ Basta"; $("st2").textContent = "Ripeti la frase normalmente…"; }
+    try { r.start(); $("txDictate").textContent = "■ Basta"; $("st2").textContent = "Di' la frase normalmente…"; }
     catch { dictating = null; }
   };
 
-  // ---------- PASSO 1 ----------
-  $("rec1").onclick = () => record($("rec1"), $("st1"), async data => {
-    phraseAudio = data; phraseRev = rev(data); phraseSpan = speechSpan(phraseRev);
-    $("phrase").value = ""; updateBack();
-    go(2);
-    startTranscription();
-  });
-
-  // ---------- PASSO 2 ----------
-  let slow = false;
-  $("slow2").onclick = () => {
-    slow = !slow; $("slow2").textContent = "Lenta: " + (slow ? "sì" : "no"); $("slow2").setAttribute("aria-pressed", slow);
-    if (playing) { stopPlay(); $("play2").click(); }
+  // ---------- PASSO 1: frase ----------
+  $("next2").onclick = () => {
+    if (dictating) dictating.stop();
+    if (!reversedWords.length) { $("st2").textContent = "Scrivi prima la frase."; $("phrase").focus(); return; }
+    go(3);
   };
-  $("play2").onclick = () => { if (playing) return stopPlay(); playData(phraseRev, { loop: true, rate: slow ? 0.75 : 1, btn: $("play2"), label: "▶ Ascolta al contrario", kara: true }); };
-  $("next2").onclick = () => go(3);
-  $("redo1").onclick = () => { phraseAudio = phraseRev = null; go(1); };
 
-  // ---------- PASSO 3 ----------
-  $("play3").onclick = () => { if (playing) return stopPlay(); playData(phraseRev, { rate: slow ? 0.75 : 1, btn: $("play3"), label: "▶ Aiuto audio", kara: true }); };
+  // ---------- PASSO 2: imitazione ----------
   $("back23").onclick = () => go(2);
   $("rec3").onclick = () => record($("rec3"), $("st3"), async data => { mimicAudio = data; go(4); await process(true); });
 
@@ -1056,7 +938,7 @@ const OggOpus = (() => {
   }
   $("play4").onclick = () => { if (playing) stopPlay(); else playData(final, { btn: $("play4"), label: "▶ Riascolta" }); };
   $("redo3").onclick = () => { mimicAudio = final = shareFile = null; go(3); };
-  $("restart").onclick = () => { phraseAudio = phraseRev = mimicAudio = final = shareFile = null; $("phrase").value = ""; updateBack(); go(1); };
+  $("restart").onclick = () => { mimicAudio = final = shareFile = null; $("phrase").value = ""; updateBack(); go(2); };
   $("share").onclick = async () => {
     if (!shareFile) return; stopPlay();
     const st = $("st4");
@@ -1529,25 +1411,20 @@ const OggOpus = (() => {
     try { data = await decode(blob); }
     catch {
       showTab(mode === "radio" || mode === "lab" ? mode : "loggia");
-      (mode === "radio" ? $("rSt1") : mode === "lab" ? $("lSt1") : $("st1")).textContent = "Non riesco a leggere questo audio. Prova con un altro file.";
+      (mode === "radio" ? $("rSt1") : mode === "lab" ? $("lSt1") : $("st2")).textContent = "Non riesco a leggere questo audio. Prova con un altro file.";
       return;
     }
     if (mode === "radio") { showTab("radio"); rOriginal = data; await rProcess(true); }
     else if (mode === "lab") { showTab("lab"); lOriginal = data; await lProcess(true); }
-    else if (mode === "phrase") {
-      showTab("loggia");
-      phraseAudio = data; phraseRev = rev(data); phraseSpan = speechSpan(phraseRev);
-      $("phrase").value = ""; updateBack(); go(2); startTranscription();
-    } else { showTab("loggia"); mimicAudio = data; go(4); await process(true); }
+    else { showTab("loggia"); mimicAudio = data; go(4); await process(true); }
   }
   $("shRadio").onclick = () => useShared("radio");
-  $("shPhrase").onclick = () => useShared("phrase");
   $("shDirect").onclick = () => useShared("direct");
   $("shLab").onclick = () => useShared("lab");
   $("shCancel").onclick = () => { sharedBlob = null; $("sharedDlg").close(); };
 
   /* ---------- impostazioni ---------- */
-  const APP_VERSION = "1.9 · 4 dicembre 2026";
+  const APP_VERSION = "2.0 · 4 dicembre 2026";
   const fmtBytes = b => b >= 1048576 ? (b / 1048576).toFixed(1) + " MB" : Math.round(b / 1024) + " KB";
   async function modelSize() {
     try {
@@ -1567,8 +1444,8 @@ const OggOpus = (() => {
     try { const e = await navigator.storage.estimate(); $("setUsage").textContent = fmtBytes(e.usage || 0); }
     catch { $("setUsage").textContent = "non disponibile"; }
     const size = await modelSize();
-    $("setModel").textContent = size ? "scaricata · " + fmtBytes(size) : "non scaricata";
-    $("setDelModel").disabled = !size;
+    $("setModelBlock").hidden = !size;
+    if (size) $("setModel").textContent = fmtBytes(size);
   }
   [["optCountdown", "sr-countdown"], ["optAutostop", "sr-autostop"]].forEach(([id, key]) => {
     $(id).checked = optOn(key);
@@ -1577,14 +1454,13 @@ const OggOpus = (() => {
   $("openSettings").onclick = () => { $("settingsDlg").showModal(); refreshSettings(); };
   $("setClose").onclick = () => $("settingsDlg").close();
   $("setDelModel").onclick = async () => {
-    if (worker) { worker.terminate(); worker = null; workerReady = false; }
     try { await caches.delete("transformers-cache"); } catch {}
-    try { localStorage.removeItem(MODEL_KEY); } catch {}
+    try { localStorage.removeItem("sr-whisper-ok"); } catch {}
     await refreshSettings();
     $("setMsg").textContent = "Modello cancellato.";
   };
   $("setReset").onclick = async () => {
-    try { Object.keys(localStorage).filter(k => k.startsWith("sr-") && k !== MODEL_KEY).forEach(k => localStorage.removeItem(k)); } catch {}
+    try { Object.keys(localStorage).filter(k => k.startsWith("sr-")).forEach(k => localStorage.removeItem(k)); } catch {}
     document.querySelector("input[name=preset][value=classica]").checked = true;
     document.querySelector("input[name=rpreset][value=showman]").checked = true;
     ["rNoise", "rTune", "optCountdown", "optAutostop"].forEach(id => $(id).checked = true);
@@ -1594,7 +1470,7 @@ const OggOpus = (() => {
   };
 
   window.__test = { Fonetica, OggOpus, radioEffect, toWav };
-  go(1);
+  go(2);
   { const t = store.get("sr-tab"); if (t === "radio" || t === "lab") showTab(t); }
   checkShared();
   $("updBtn").onclick = () => { if (recorder || counting) { $("updBar").querySelector("span").textContent = "Finisci la registrazione, poi aggiorna"; return; } location.reload(); };

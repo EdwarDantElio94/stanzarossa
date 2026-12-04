@@ -171,6 +171,18 @@ dialog.sheet button.act{font-size:.98rem;padding:12px 16px}
 .set-block .row{justify-content:flex-start}
 .set-note{font-size:.82rem;color:var(--ink-dim);margin:0}
 .footer-link{margin-top:2px}
+details.fine{width:100%;text-align:left;color:var(--ink-dim);font-size:.92rem}
+details.fine summary{cursor:pointer;padding:6px 0;text-align:center;list-style:none;text-decoration:underline;text-underline-offset:3px}
+details.fine summary::-webkit-details-marker{display:none}
+details.fine .opts{display:flex;flex-direction:column;gap:14px;padding-top:10px}
+details.fine .ctl{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center}
+details.fine .ctl label{color:var(--ink)}
+details.fine .ctl output{font-family:var(--mono);font-size:.8rem;color:var(--brass);font-variant-numeric:tabular-nums}
+details.fine .ctl input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--brass)}
+.update{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  background:var(--brass);color:#1a0b04;font-weight:600;font-size:.95rem;
+  padding:12px max(16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));box-shadow:0 -6px 20px rgba(0,0,0,.4)}
+.update button{font:700 .95rem var(--body);border:0;border-radius:999px;padding:9px 18px;background:#1a0b04;color:var(--brass);cursor:pointer}
 
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){.big.on{animation:none;outline:4px solid #fff}.backwards .s{transition:none}}
@@ -300,9 +312,20 @@ dialog.sheet button.act{font-size:.98rem;padding:12px 16px}
         </fieldset>
         <div class="toggles">
           <label class="toggle">Fruscio e crepitio<input type="checkbox" id="rNoise" checked></label>
-          <label class="toggle">Voce un po' più acuta<input type="checkbox" id="rPitch" checked></label>
           <label class="toggle">Sintonizzazione all'inizio e alla fine<input type="checkbox" id="rTune" checked></label>
         </div>
+        <details class="fine" id="rFine">
+          <summary>Ritocco fine</summary>
+          <div class="opts">
+            <div class="ctl"><label for="rTone">Tono e velocità</label><output id="rToneO"></output>
+              <input type="range" id="rTone" min="0.9" max="1.2" step="0.01" value="1.07"></div>
+            <div class="ctl"><label for="rEcho">Eco della sala</label><output id="rEchoO"></output>
+              <input type="range" id="rEcho" min="0" max="200" step="5" value="100"></div>
+            <div class="ctl"><label for="rBright">Brillantezza</label><output id="rBrightO"></output>
+              <input type="range" id="rBright" min="-6" max="6" step="0.5" value="0"></div>
+            <button class="pill" id="rFineReset" type="button" style="align-self:center">Ripristina i ritocchi</button>
+          </div>
+        </details>
         <div class="actions">
           <button class="act share" id="rShare" type="button">Condividi su WhatsApp</button>
           <button class="act gold" id="rPlay" type="button">▶ Riascolta</button>
@@ -315,6 +338,11 @@ dialog.sheet button.act{font-size:.98rem;padding:12px 16px}
   <button class="link footer-link" id="openSettings" type="button">⚙ Impostazioni</button>
 </div>
 <div class="floor" aria-hidden="true"></div>
+
+<div class="update" id="updBar" hidden role="status">
+  <span>Nuova versione disponibile</span>
+  <button type="button" id="updBtn">Aggiorna</button>
+</div>
 
 <!-- Vocale ricevuto da WhatsApp o da un'altra app -->
 <dialog class="sheet" id="sharedDlg">
@@ -331,6 +359,10 @@ dialog.sheet button.act{font-size:.98rem;padding:12px 16px}
 <!-- Impostazioni -->
 <dialog class="sheet" id="settingsDlg">
   <h3>Impostazioni</h3>
+  <div class="toggles" style="padding-bottom:6px;border-bottom:1px solid rgba(243,230,220,.1)">
+    <label class="toggle">Conto alla rovescia 3‑2‑1<input type="checkbox" id="optCountdown" checked></label>
+    <label class="toggle" style="border:0">Stop automatico quando smetti di parlare<input type="checkbox" id="optAutostop" checked></label>
+  </div>
   <div class="set-row"><span>Spazio usato dall'app</span><b id="setUsage">…</b></div>
   <div class="set-block">
     <div class="set-row" style="border:0;padding:0"><span>Trascrizione offline</span><b id="setModel">…</b></div>
@@ -351,8 +383,21 @@ dialog.sheet button.act{font-size:.98rem;padding:12px 16px}
 </dialog>
 
 <script>
+/* Aggiornamenti: quando su GitHub c'è una nuova versione, il service worker nuovo
+   prende il controllo e qui compare la barra "Nuova versione disponibile". */
 if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+  const hadController = !!navigator.serviceWorker.controller;
+  let lastCheck = 0;
+  const check = reg => { const now = Date.now(); if (now - lastCheck > 60000) { lastCheck = now; reg.update().catch(() => {}); } };
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js").then(reg => {
+      check(reg);
+      document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") check(reg); });
+    }).catch(() => {});
+  });
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (hadController) document.getElementById("updBar").hidden = false;
+  });
 }
 let installEvt = null;
 const installBtn = document.getElementById("installBtn");
@@ -581,7 +626,7 @@ const OggOpus = (() => {
   // ---------- schermo sempre acceso mentre registri o ascolti ----------
   let wakeLock = null;
   async function updateWake() {
-    const need = !!recorder || !!playing;
+    const need = !!recorder || !!playing || !!counting;
     try {
       if (need && !wakeLock && "wakeLock" in navigator && document.visibilityState === "visible") {
         wakeLock = await navigator.wakeLock.request("screen");
@@ -608,10 +653,13 @@ const OggOpus = (() => {
     if (kara && phraseSpan) { karaoke = { t0: a.currentTime, rate, loop, ...phraseSpan }; requestAnimationFrame(tickKaraoke); }
   }
 
-  // ---------- registratore con indicatore del volume ----------
-  let recorder = null;
+  // ---------- registratore: volume, conto alla rovescia, stop automatico ----------
+  let recorder = null, counting = null;
   const METERS = { rec1: "meter1", rec3: "meter3", rRec: "meterR" };
-  function startMeter(stream, el) {
+  // pausa dopo cui la registrazione si ferma da sola (nella lettura al contrario si va più piano)
+  const SILENCE = { rec1: 1.8, rec3: 2.6, rRec: 1.8 };
+  const optOn = k => store.get(k) !== "0"; // attivi di base
+  function startMeter(stream, el, onLevel) {
     const a = AC(), srcN = a.createMediaStreamSource(stream), an = a.createAnalyser();
     an.fftSize = 1024; srcN.connect(an);
     const buf = new Float32Array(an.fftSize), fill = el.querySelector("i"), hint = el.querySelector("span");
@@ -628,31 +676,63 @@ const OggOpus = (() => {
       const state = now < clipUntil ? "clip" : (now - quietSince > 1500 ? "low" : "ok");
       el.dataset.state = state;
       hint.textContent = state === "clip" ? "Troppo forte: allontana un po' il telefono" : state === "low" ? "Troppo piano: avvicinati o alza la voce" : "Volume giusto";
+      if (onLevel) onLevel(db, now);
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
     return () => { cancelAnimationFrame(raf); try { srcN.disconnect(); } catch {} el.hidden = true; fill.style.width = "0"; };
   }
   async function record(btn, st, onDone) {
+    if (counting) { counting.cancel = true; return; }      // tocco durante il 3-2-1: annulla
     if (recorder) { recorder.stop(); return; }
     stopPlay(); AC().resume();
     let stream;
     try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: true, autoGainControl: true } }); }
     catch (err) { st.textContent = err && err.name === "NotAllowedError" ? "Consenti il microfono nelle impostazioni dell'app." : "Microfono non disponibile."; return; }
+    const lbl = btn.querySelector(".lbl");
+
+    // stop automatico: dopo che hai parlato, una pausa lunga ferma la registrazione
+    const auto = optOn("sr-autostop"), pause = (SILENCE[btn.id] || 1.8) * 1000;
+    let recStart = 0, spoke = false, loudest = -60, silentSince = 0;
+    const onLevel = (db, now) => {
+      if (!recorder || recorder.state !== "recording" || !auto) return;
+      loudest = Math.max(loudest, db);
+      const speechTh = Math.max(-42, loudest - 18), quietTh = Math.max(-52, loudest - 28);
+      if (db > speechTh && now - recStart > 300) spoke = true;
+      if (!spoke) return;
+      if (db < quietTh) { if (!silentSince) silentSince = now; if (now - silentSince > pause && now - recStart > 1200) { st.textContent = "Fermato: pausa lunga"; recorder.stop(); } }
+      else silentSince = 0;
+    };
+    const stopMeter = METERS[btn.id] ? startMeter(stream, $(METERS[btn.id]), onLevel) : () => {};
+    updateWake();
+
+    // conto alla rovescia 3-2-1
+    if (optOn("sr-countdown")) {
+      counting = { cancel: false };
+      btn.classList.add("on");
+      for (const n of [3, 2, 1]) {
+        lbl.textContent = n; st.textContent = "Si parte tra " + n + "…  (tocca per annullare)";
+        await new Promise(r => setTimeout(r, 800));
+        if (counting.cancel) break;
+      }
+      const cancelled = counting.cancel; counting = null;
+      if (cancelled) { stopMeter(); stream.getTracks().forEach(t => t.stop()); btn.classList.remove("on"); lbl.textContent = "Registra"; st.textContent = "Annullato"; updateWake(); return; }
+    }
+
     const chunks = [];
     recorder = new MediaRecorder(stream);
     recorder.ondataavailable = e => e.data.size && chunks.push(e.data);
-    const stopMeter = METERS[btn.id] ? startMeter(stream, $(METERS[btn.id])) : () => {};
     const t0 = Date.now();
-    const tick = setInterval(() => { const s = (Date.now() - t0) / 1000; st.textContent = "● " + Math.floor(s) + " s"; if (s >= MAX && recorder) recorder.stop(); }, 200);
+    const tick = setInterval(() => { const s = (Date.now() - t0) / 1000; if (recorder && recorder.state === "recording") st.textContent = "● " + Math.floor(s) + " s" + (auto ? "  ·  si ferma da solo quando smetti" : ""); if (s >= MAX && recorder) recorder.stop(); }, 200);
     recorder.onstop = async () => {
       clearInterval(tick); stopMeter(); stream.getTracks().forEach(t => t.stop());
-      btn.classList.remove("on"); btn.querySelector(".lbl").textContent = "Registra"; recorder = null; st.textContent = "";
+      btn.classList.remove("on"); lbl.textContent = "Registra"; recorder = null;
+      if (!st.textContent.startsWith("Fermato")) st.textContent = "";
       updateWake();
-      try { await onDone(await decode(new Blob(chunks, { type: chunks[0] && chunks[0].type }))); }
+      try { await onDone(await decode(new Blob(chunks, { type: chunks[0] && chunks[0].type }))); st.textContent = ""; }
       catch { st.textContent = "Registrazione non leggibile, riprova."; }
     };
-    recorder.start(); btn.classList.add("on"); btn.querySelector(".lbl").textContent = "Stop"; st.textContent = "● 0 s";
+    recorder.start(); recStart = performance.now(); btn.classList.add("on"); lbl.textContent = "Stop"; st.textContent = "● 0 s";
     updateWake();
   }
 
@@ -924,7 +1004,8 @@ const OggOpus = (() => {
   const rPreset = () => RADIO[document.querySelector("input[name=rpreset]:checked").value];
   (() => {
     const saved = store.get("sr-rpreset"); if (saved && RADIO[saved]) document.querySelector(`input[name=rpreset][value=${saved}]`).checked = true;
-    ["rNoise", "rPitch", "rTune"].forEach(id => { const v = store.get("sr-" + id); if (v !== null) $(id).checked = v === "1"; });
+    ["rNoise", "rTune"].forEach(id => { const v = store.get("sr-" + id); if (v !== null) $(id).checked = v === "1"; });
+    ["rTone", "rEcho", "rBright"].forEach(id => { const v = store.get("sr-" + id); if (v !== null) $(id).value = v; });
   })();
 
   function distortionCurve(k) {
@@ -950,8 +1031,8 @@ const OggOpus = (() => {
     return (await off.startRendering()).getChannelData(0).slice();
   }
   async function radioEffect(x) {
-    const P = rPreset(), noise = $("rNoise").checked, pitch = $("rPitch").checked, tune = $("rTune").checked;
-    const rate = pitch ? 1.07 : 1;
+    const P = rPreset(), noise = $("rNoise").checked, tune = $("rTune").checked;
+    const rate = +$("rTone").value, echo = +$("rEcho").value / 100, bright = +$("rBright").value;
     // 1) voce: brillante "a tromba", medio-bassi asciutti, molto compressa, eco da sala
     const len = Math.ceil(x.length / rate) + Math.ceil((P.verbT + 0.3) * SR);
     const off = new OfflineAudioContext(1, len, SR);
@@ -960,8 +1041,8 @@ const OggOpus = (() => {
     const biq = (type, f, q, g = 0) => { const b = off.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; b.gain.value = g; chain.push(b); };
     biq("highpass", P.hp, 0.7); biq("highpass", P.hp, 0.7);
     biq("peaking", P.mudF, 1.0, P.mudG);
-    biq("peaking", P.presF, 0.9, P.presG);
-    biq("peaking", P.pres2F, 1.2, P.pres2G);
+    biq("peaking", P.presF, 0.9, P.presG + bright);
+    biq("peaking", P.pres2F, 1.2, P.pres2G + bright / 2);
     const comp = off.createDynamicsCompressor(); comp.threshold.value = P.compT; comp.ratio.value = P.compR; comp.attack.value = 0.004; comp.release.value = 0.12; chain.push(comp);
     const pre = off.createGain(); pre.gain.value = 1.4; chain.push(pre);
     const ws = off.createWaveShaper(); ws.curve = distortionCurve(P.drive); ws.oversample = "4x"; chain.push(ws);
@@ -969,7 +1050,7 @@ const OggOpus = (() => {
     let node = src; chain.forEach(n => { node.connect(n); node = n; });
     const dry = off.createGain(); dry.gain.value = 0.9;
     const conv = off.createConvolver(); conv.buffer = impulse(off, P.verbT, 3);
-    const wet = off.createGain(); wet.gain.value = P.verbW;
+    const wet = off.createGain(); wet.gain.value = P.verbW * echo;
     node.connect(dry); node.connect(conv); conv.connect(wet); dry.connect(off.destination); wet.connect(off.destination);
     src.start();
     let v = (await off.startRendering()).getChannelData(0).slice();
@@ -1042,7 +1123,20 @@ const OggOpus = (() => {
   }
   $("rRec").onclick = () => record($("rRec"), $("rSt1"), async data => { rOriginal = data; await rProcess(true); });
   $("rPresets").addEventListener("change", e => { store.set("sr-rpreset", e.target.value); if (rOriginal) rProcess(true); });
-  ["rNoise", "rPitch", "rTune"].forEach(id => $(id).addEventListener("change", () => { store.set("sr-" + id, $(id).checked ? "1" : "0"); if (rOriginal) rProcess(true); }));
+  ["rNoise", "rTune"].forEach(id => $(id).addEventListener("change", () => { store.set("sr-" + id, $(id).checked ? "1" : "0"); if (rOriginal) rProcess(true); }));
+  const FINE = { rTone: { def: "1.07", fmt: v => (v >= 1 ? "+" : "") + Math.round((v - 1) * 100) + "%" },
+                 rEcho: { def: "100",  fmt: v => Math.round(v) + "%" },
+                 rBright: { def: "0",  fmt: v => (v > 0 ? "+" : "") + (+v).toFixed(1) + " dB" } };
+  const fineLabels = () => Object.keys(FINE).forEach(id => { $(id + "O").textContent = FINE[id].fmt(+$(id).value); });
+  fineLabels();
+  Object.keys(FINE).forEach(id => {
+    $(id).addEventListener("input", fineLabels);
+    $(id).addEventListener("change", () => { store.set("sr-" + id, $(id).value); if (rOriginal) rProcess(true); });
+  });
+  $("rFineReset").onclick = () => {
+    Object.keys(FINE).forEach(id => { $(id).value = FINE[id].def; try { localStorage.removeItem("sr-" + id); } catch {} });
+    fineLabels(); if (rOriginal) rProcess(true);
+  };
   $("rPlay").onclick = () => { if (playing) stopPlay(); else playData(rFinal, { btn: $("rPlay"), label: "▶ Riascolta" }); };
   $("rAgain").onclick = () => { stopPlay(); rOriginal = rFinal = rFile = null; rShow(false); };
   $("rShare").onclick = async () => {
@@ -1059,7 +1153,7 @@ const OggOpus = (() => {
 
   // ---------- schede ----------
   function showTab(name) {
-    if (recorder) return; // non cambiare sezione mentre registri
+    if (recorder || counting) return; // non cambiare sezione mentre registri
     stopPlay();
     const radio = name === "radio";
     $("paneLoggia").hidden = radio; $("paneRadio").hidden = !radio;
@@ -1114,7 +1208,7 @@ const OggOpus = (() => {
   $("shCancel").onclick = () => { sharedBlob = null; $("sharedDlg").close(); };
 
   /* ---------- impostazioni ---------- */
-  const APP_VERSION = "1.7 · 4 dicembre 2026";
+  const APP_VERSION = "1.8 · 4 dicembre 2026";
   const fmtBytes = b => b >= 1048576 ? (b / 1048576).toFixed(1) + " MB" : Math.round(b / 1024) + " KB";
   async function modelSize() {
     try {
@@ -1137,6 +1231,10 @@ const OggOpus = (() => {
     $("setModel").textContent = size ? "scaricata · " + fmtBytes(size) : "non scaricata";
     $("setDelModel").disabled = !size;
   }
+  [["optCountdown", "sr-countdown"], ["optAutostop", "sr-autostop"]].forEach(([id, key]) => {
+    $(id).checked = optOn(key);
+    $(id).addEventListener("change", () => store.set(key, $(id).checked ? "1" : "0"));
+  });
   $("openSettings").onclick = () => { $("settingsDlg").showModal(); refreshSettings(); };
   $("setClose").onclick = () => $("settingsDlg").close();
   $("setDelModel").onclick = async () => {
@@ -1150,7 +1248,8 @@ const OggOpus = (() => {
     try { Object.keys(localStorage).filter(k => k.startsWith("sr-") && k !== MODEL_KEY).forEach(k => localStorage.removeItem(k)); } catch {}
     document.querySelector("input[name=preset][value=classica]").checked = true;
     document.querySelector("input[name=rpreset][value=showman]").checked = true;
-    ["rNoise", "rPitch", "rTune"].forEach(id => $(id).checked = true);
+    ["rNoise", "rTune", "optCountdown", "optAutostop"].forEach(id => $(id).checked = true);
+    $("rTone").value = "1.07"; $("rEcho").value = "100"; $("rBright").value = "0"; fineLabels();
     $("setMsg").textContent = "Preferenze ripristinate.";
   };
 
@@ -1158,6 +1257,7 @@ const OggOpus = (() => {
   go(1);
   if (store.get("sr-tab") === "radio") showTab("radio");
   checkShared();
+  $("updBtn").onclick = () => { if (recorder || counting) { $("updBar").querySelector("span").textContent = "Finisci la registrazione, poi aggiorna"; return; } location.reload(); };
 })();
 </script>
 </body>

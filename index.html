@@ -1155,6 +1155,31 @@ const OggOpus = (() => {
       for (let i = 0; i < N; i++) { const src = s + (N - 1 - i), dst = s + i; if (src >= 0 && src < x.length && dst >= 0 && dst < x.length) y[dst] += x[src] * w[i]; }
     return y;
   }
+  // allunga/accorcia la durata senza cambiare tono (WSOLA: ogni pezzo si aggancia
+  // al punto più simile, così non nascono i "buchi" del metodo granulare semplice)
+  function wsola(x, factor) {
+    const N = 1024, Hs = N >> 1, Ha = Hs / factor, TOL = 200, outLen = Math.floor(x.length * factor);
+    const w = new Float32Array(N); for (let i = 0; i < N; i++) w[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / N);
+    const out = new Float32Array(outLen + N), norm = new Float32Array(outLen + N);
+    let prev = 0;
+    for (let k = 0; k * Hs < outLen; k++) {
+      const ideal = Math.round(k * Ha);
+      let best = Math.max(0, Math.min(ideal, x.length - N - 1));
+      if (k > 0) {
+        const nat = prev + Hs; let bestC = -Infinity;
+        for (let d = -TOL; d <= TOL; d += 3) {
+          const c0 = ideal + d; if (c0 < 0 || c0 + N >= x.length || nat + N >= x.length) continue;
+          let c = 0; for (let i = 0; i < N; i += 8) c += x[c0 + i] * x[nat + i];
+          if (c > bestC) { bestC = c; best = c0; }
+        }
+      }
+      const o = k * Hs;
+      for (let i = 0; i < N; i++) { const j = best + i; if (j >= x.length) break; out[o + i] += x[j] * w[i]; norm[o + i] += w[i]; }
+      prev = best;
+    }
+    for (let i = 0; i < outLen; i++) if (norm[i] > 1e-3) out[i] /= Math.max(norm[i], 0.5);
+    return out.subarray(0, outLen);
+  }
   // grafo Web Audio offline: build(off, src) restituisce il nodo finale
   async function renderFx(x, build, { tail = 0.5, rate = 1, pre = 0 } = {}) {
     const len = Math.ceil(x.length / rate) + Math.ceil((tail + pre) * SR);
@@ -1313,11 +1338,14 @@ const OggOpus = (() => {
       }, { rate: 1.03, tail: 1.9 });
     },
     async annunciatore(x, a) {
-      // voce da presentatore al palazzetto: piena di bassi, raddoppiata,
-      // compressa forte (sempre "in faccia") e con il riverbero dell'arena
-      return renderFx(x, (off, src) => {
-        const body = chain(src, mkFilter(off, "highpass", 85, 0.7),
-          mkFilter(off, "peaking", 200, 0.8, 2 + a * 3),
+      // voce da presentatore al palazzetto: più grave e potente, raddoppiata,
+      // compressa forte (sempre "in faccia") e con il riverbero dell'arena.
+      // Tono più basso: accorcio senza cambiare tono, poi rallento → stessa durata, voce più grave
+      const r = 0.94 - a * 0.1;
+      return renderFx(wsola(x, r), (off, src) => {
+        const body = chain(src, mkFilter(off, "highpass", 70, 0.7),
+          mkFilter(off, "lowshelf", 150, 0.7, 1.5 + a * 2),
+          mkFilter(off, "peaking", 220, 0.8, 1.5 + a * 2),
           mkFilter(off, "peaking", 420, 0.9, 2 + a * 1.5),
           mkFilter(off, "peaking", 1100, 1, -1 - a * 1.5));
         // raddoppio: due copie leggermente ritardate e "stonate" di pochi centesimi
@@ -1338,7 +1366,7 @@ const OggOpus = (() => {
         const pd = off.createDelay(0.2); pd.delayTime.value = 0.06;
         chain(voice, pd, mkVerb(off, 1.8 + a * 1.0, 2.6), mkFilter(off, "lowpass", 4500), mkFilter(off, "highpass", 180), mkGain(off, 0.12 + a * 0.16), sum);
         return sum;
-      }, { tail: 2.9 });
+      }, { rate: r, tail: 2.9 });
     }
   };
 
@@ -1453,7 +1481,7 @@ const OggOpus = (() => {
   $("shCancel").onclick = () => { sharedBlob = null; $("sharedDlg").close(); };
 
   /* ---------- impostazioni ---------- */
-  const APP_VERSION = "2.1 · 4 dicembre 2026";
+  const APP_VERSION = "2.2 · 4 dicembre 2026";
   const fmtBytes = b => b >= 1048576 ? (b / 1048576).toFixed(1) + " MB" : Math.round(b / 1024) + " KB";
   async function modelSize() {
     try {

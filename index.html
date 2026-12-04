@@ -376,6 +376,7 @@ details.fine .ctl input[type=range]{grid-column:1/-1;width:100%;accent-color:var
           <div class="fx-grid">
             <label class="preset"><input type="radio" name="lfx" value="aldila"><span>Dall'aldilà</span></label>
             <label class="preset"><input type="radio" name="lfx" value="fantasma"><span>Fantasma</span></label>
+            <label class="preset"><input type="radio" name="lfx" value="annunciatore"><span>Annunciatore</span></label>
           </div>
         </fieldset>
         <details class="fine" id="lFine">
@@ -1116,14 +1117,14 @@ const OggOpus = (() => {
   };
 
   /* =========================================================
-     LABORATORIO: 15 effetti, tutti calcolati sul telefono
+     LABORATORIO: 16 effetti, tutti calcolati sul telefono
      ========================================================= */
   let lOriginal = null, lFinal = null, lFile = null, lRun = 0;
   const FX_NAMES = {
     robot: "Robot", elio: "Elio", mostro: "Mostro", demone: "Demone", alieno: "Alieno",
     cattedrale: "Cattedrale", montagna: "Eco di montagna", acqua: "Sott'acqua", coro: "Coro",
     walkie: "Walkie-talkie", megafono: "Megafono", telefono: "Telefono anni '80", nastro: "Nastro che rallenta",
-    aldila: "Dall'aldilà", fantasma: "Fantasma"
+    aldila: "Dall'aldilà", fantasma: "Fantasma", annunciatore: "Annunciatore"
   };
   (() => {
     const f = store.get("sr-lfx"); if (f && FX_NAMES[f]) document.querySelector(`input[name=lfx][value=${f}]`).checked = true;
@@ -1195,7 +1196,7 @@ const OggOpus = (() => {
   }
   const silence = sec => new Float32Array(Math.ceil(sec * SR));
 
-  // --- i 15 effetti (a = intensità 0…1) ---
+  // --- i 16 effetti (a = intensità 0…1) ---
   const FX = {
     async robot(x, a) {
       return renderFx(x, (off, src) => {
@@ -1310,6 +1311,34 @@ const OggOpus = (() => {
         const trem = mkGain(off, 1 - a * 0.25); mkLfo(off, 6.5, a * 0.25, trem.gain);
         return withVerb(off, chain(src, mkFilter(off, "highpass", 420), mkFilter(off, "highshelf", 4000, 0.7, 4), trem), 1.8, 0.35, 2.5, 0.8);
       }, { rate: 1.03, tail: 1.9 });
+    },
+    async annunciatore(x, a) {
+      // voce da presentatore al palazzetto: piena di bassi, raddoppiata,
+      // compressa forte (sempre "in faccia") e con il riverbero dell'arena
+      return renderFx(x, (off, src) => {
+        const body = chain(src, mkFilter(off, "highpass", 85, 0.7),
+          mkFilter(off, "peaking", 200, 0.8, 2 + a * 3),
+          mkFilter(off, "peaking", 420, 0.9, 2 + a * 1.5),
+          mkFilter(off, "peaking", 1100, 1, -1 - a * 1.5));
+        // raddoppio: due copie leggermente ritardate e "stonate" di pochi centesimi
+        const dbl = mkGain(off, 1);
+        body.connect(dbl);
+        [[0.016, 0.21, 0.0006], [0.027, 0.33, 0.0008]].forEach(([t, f, dep]) => {
+          const d = off.createDelay(0.1); d.delayTime.value = t; mkLfo(off, f, dep, d.delayTime);
+          body.connect(d); chain(d, mkGain(off, 0.18 + a * 0.22), dbl);
+        });
+        // compressione a due stadi + leggera saturazione = voce "prodotta"
+        const c1 = off.createDynamicsCompressor(); c1.threshold.value = -24 - a * 10; c1.ratio.value = 6; c1.attack.value = 0.005; c1.release.value = 0.12; c1.knee.value = 6;
+        const c2 = off.createDynamicsCompressor(); c2.threshold.value = -14; c2.ratio.value = 12; c2.attack.value = 0.002; c2.release.value = 0.08; c2.knee.value = 3;
+        const voice = chain(dbl, c1, mkGain(off, 1.8 + a * 1.2), mkShaper(off, 1 + a * 1.5), c2,
+          mkFilter(off, "peaking", 3000, 0.8, 2 + a * 1.5),
+          mkFilter(off, "highshelf", 7000, 0.7, 2 + a * 2));
+        // arena: pre-delay e coda lunga ma scura, sotto la voce
+        const sum = mkGain(off, 1); voice.connect(sum);
+        const pd = off.createDelay(0.2); pd.delayTime.value = 0.06;
+        chain(voice, pd, mkVerb(off, 1.8 + a * 1.0, 2.6), mkFilter(off, "lowpass", 4500), mkFilter(off, "highpass", 180), mkGain(off, 0.12 + a * 0.16), sum);
+        return sum;
+      }, { tail: 2.9 });
     }
   };
 
@@ -1424,7 +1453,7 @@ const OggOpus = (() => {
   $("shCancel").onclick = () => { sharedBlob = null; $("sharedDlg").close(); };
 
   /* ---------- impostazioni ---------- */
-  const APP_VERSION = "2.0 · 4 dicembre 2026";
+  const APP_VERSION = "2.1 · 4 dicembre 2026";
   const fmtBytes = b => b >= 1048576 ? (b / 1048576).toFixed(1) + " MB" : Math.round(b / 1024) + " KB";
   async function modelSize() {
     try {
@@ -1469,7 +1498,7 @@ const OggOpus = (() => {
     $("setMsg").textContent = "Preferenze ripristinate.";
   };
 
-  window.__test = { Fonetica, OggOpus, radioEffect, toWav };
+  window.__test = { Fonetica, OggOpus, radioEffect, toWav, labFx: FX, labEffect };
   go(2);
   { const t = store.get("sr-tab"); if (t === "radio" || t === "lab") showTab(t); }
   checkShared();

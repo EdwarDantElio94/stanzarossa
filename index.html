@@ -147,6 +147,31 @@ body.radio .floor{
 .toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 2px;border-bottom:1px solid rgba(243,230,220,.1);font-size:.95rem;cursor:pointer}
 .toggle input{width:20px;height:20px;accent-color:var(--brass);flex:none}
 
+/* indicatore del volume */
+.meter{width:100%;max-width:300px;display:flex;flex-direction:column;gap:6px;align-items:center}
+.meter .track{width:100%;height:10px;border-radius:5px;background:rgba(243,230,220,.15);overflow:hidden}
+.meter i{display:block;height:100%;width:0;border-radius:5px;background:#3fb35f;transition:width .06s linear}
+.meter span{font-size:.82rem;color:var(--ink-dim)}
+.meter[data-state="low"] i{background:var(--brass)}
+.meter[data-state="low"] span{color:var(--brass)}
+.meter[data-state="clip"] i{background:#e5484d}
+.meter[data-state="clip"] span{color:#ff8a8d}
+
+/* finestre (vocale ricevuto, impostazioni) */
+dialog.sheet{width:min(92vw,440px);border:1px solid rgba(217,179,108,.4);border-radius:10px;background:#1c0d07;color:var(--ink);padding:20px 18px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+dialog.sheet::backdrop{background:rgba(0,0,0,.65)}
+dialog.sheet h3{margin:0 0 6px;font-family:var(--display);font-weight:500;font-size:1.35rem}
+dialog.sheet p{margin:0 0 14px;color:var(--ink-dim);font-size:.92rem}
+dialog.sheet .actions{gap:8px}
+dialog.sheet button.act{font-size:.98rem;padding:12px 16px}
+.opt-sub{display:block;font-weight:400;font-size:.78rem;opacity:.85}
+.set-row{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding:10px 0;border-bottom:1px solid rgba(243,230,220,.1);font-size:.93rem}
+.set-row b{font-family:var(--mono);font-weight:500;color:var(--brass);font-size:.85rem;text-align:right}
+.set-block{display:flex;flex-direction:column;gap:8px;padding:12px 0;border-bottom:1px solid rgba(243,230,220,.1)}
+.set-block .row{justify-content:flex-start}
+.set-note{font-size:.82rem;color:var(--ink-dim);margin:0}
+.footer-link{margin-top:2px}
+
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){.big.on{animation:none;outline:4px solid #fff}.backwards .s{transition:none}}
 </style>
@@ -177,6 +202,7 @@ body.radio .floor{
       <h2>Registra la tua frase</h2>
       <p class="hint">Parla normalmente, in modo chiaro. Max 60 secondi.</p>
       <button class="big" id="rec1" type="button"><span class="dot"></span><span class="lbl">Registra</span></button>
+      <div class="meter" id="meter1" hidden data-state="ok"><div class="track"><i></i></div><span></span></div>
       <p class="status" id="st1"></p>
     </section>
 
@@ -219,6 +245,7 @@ body.radio .floor{
       <div class="backwards" id="back3"></div>
       <p class="hint">Sillaba per sillaba, calcando quelle sottolineate. Con l'aiuto audio il testo si illumina mentre ascolti.</p>
       <button class="big" id="rec3" type="button"><span class="dot"></span><span class="lbl">Registra</span></button>
+      <div class="meter" id="meter3" hidden data-state="ok"><div class="track"><i></i></div><span></span></div>
       <p class="status" id="st3"></p>
       <div class="row">
         <button class="pill" id="play3" type="button">▶ Aiuto audio</button>
@@ -257,6 +284,7 @@ body.radio .floor{
         <h2>In onda tra tre, due, uno…</h2>
         <p class="hint">Registra la tua voce: esce come da una vecchia radio a valvole. Max 60 secondi.</p>
         <button class="big" id="rRec" type="button"><span class="dot"></span><span class="lbl">Registra</span></button>
+        <div class="meter" id="meterR" hidden data-state="ok"><div class="track"><i></i></div><span></span></div>
         <p class="status" id="rSt1"></p>
       </section>
 
@@ -283,8 +311,44 @@ body.radio .floor{
       </section>
     </div>
   </div>
+
+  <button class="link footer-link" id="openSettings" type="button">⚙ Impostazioni</button>
 </div>
 <div class="floor" aria-hidden="true"></div>
+
+<!-- Vocale ricevuto da WhatsApp o da un'altra app -->
+<dialog class="sheet" id="sharedDlg">
+  <h3>Vocale ricevuto</h3>
+  <p id="sharedInfo">Cosa vuoi farci?</p>
+  <div class="actions">
+    <button class="act gold" id="shRadio" type="button">Radio anni '30<span class="opt-sub">trasformalo subito in voce radiofonica</span></button>
+    <button class="act gold" id="shPhrase" type="button">Stanza Rossa: usalo come frase<span class="opt-sub">trascrivo e ti preparo il testo al contrario</span></button>
+    <button class="act ghost" id="shDirect" type="button">Stanza Rossa: rigiralo e basta<span class="opt-sub">se è già stato detto al contrario</span></button>
+    <button class="link" id="shCancel" type="button">Annulla</button>
+  </div>
+</dialog>
+
+<!-- Impostazioni -->
+<dialog class="sheet" id="settingsDlg">
+  <h3>Impostazioni</h3>
+  <div class="set-row"><span>Spazio usato dall'app</span><b id="setUsage">…</b></div>
+  <div class="set-block">
+    <div class="set-row" style="border:0;padding:0"><span>Trascrizione offline</span><b id="setModel">…</b></div>
+    <div class="row"><button class="pill" id="setDelModel" type="button">Cancella il modello</button></div>
+    <p class="set-note">Libera circa 80 MB. Potrai riscaricarlo dal passo 2 della Stanza Rossa.</p>
+  </div>
+  <div class="set-block">
+    <div class="row"><button class="pill" id="setReset" type="button">Ripristina le preferenze</button></div>
+    <p class="set-note">Torna a preset, interruttori e scheda iniziali. Non cancella il modello.</p>
+  </div>
+  <div class="set-block">
+    <span>Ricevere vocali da WhatsApp</span>
+    <p class="set-note">In WhatsApp tieni premuto un vocale → Condividi → scegli questa app. Se l'app non compare nell'elenco, disinstallala e reinstallala dal sito: Android aggiorna questa funzione solo alla reinstallazione.</p>
+  </div>
+  <div class="set-row"><span>Versione</span><b id="setVersion"></b></div>
+  <p class="status" id="setMsg" style="margin-top:8px"></p>
+  <div class="actions" style="margin-top:6px"><button class="act ghost" id="setClose" type="button">Chiudi</button></div>
+</dialog>
 
 <script>
 if ("serviceWorker" in navigator) {
@@ -514,23 +578,61 @@ const OggOpus = (() => {
     return { a: a / SR, b: b / SR, dur: d.length / SR };
   }
 
+  // ---------- schermo sempre acceso mentre registri o ascolti ----------
+  let wakeLock = null;
+  async function updateWake() {
+    const need = !!recorder || !!playing;
+    try {
+      if (need && !wakeLock && "wakeLock" in navigator && document.visibilityState === "visible") {
+        wakeLock = await navigator.wakeLock.request("screen");
+        wakeLock.addEventListener("release", () => { wakeLock = null; });
+      } else if (!need && wakeLock) { await wakeLock.release(); wakeLock = null; }
+    } catch { wakeLock = null; }
+  }
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") updateWake(); });
+
   function stopPlay() {
     if (playing) { try { playing.stop(); } catch {} playing = null; }
     karaoke = null; paintKaraoke(-1);
     $("play2").textContent = "▶ Ascolta al contrario"; $("play3").textContent = "▶ Aiuto audio"; $("play4").textContent = "▶ Riascolta"; $("rPlay").textContent = "▶ Riascolta";
+    updateWake();
   }
   function playData(data, { loop = false, rate = 1, btn, label, kara = false }) {
     stopPlay();
     const a = AC(); a.resume();
     const src = a.createBufferSource(); src.buffer = makeBuf(a, data); src.loop = loop; src.playbackRate.value = rate;
     src.connect(a.destination);
-    src.onended = () => { if (playing === src) { playing = null; karaoke = null; paintKaraoke(-1); btn.textContent = label; } };
+    src.onended = () => { if (playing === src) { playing = null; karaoke = null; paintKaraoke(-1); btn.textContent = label; updateWake(); } };
     src.start(); playing = src; btn.textContent = "■ Stop";
+    updateWake();
     if (kara && phraseSpan) { karaoke = { t0: a.currentTime, rate, loop, ...phraseSpan }; requestAnimationFrame(tickKaraoke); }
   }
 
-  // ---------- registratore ----------
+  // ---------- registratore con indicatore del volume ----------
   let recorder = null;
+  const METERS = { rec1: "meter1", rec3: "meter3", rRec: "meterR" };
+  function startMeter(stream, el) {
+    const a = AC(), srcN = a.createMediaStreamSource(stream), an = a.createAnalyser();
+    an.fftSize = 1024; srcN.connect(an);
+    const buf = new Float32Array(an.fftSize), fill = el.querySelector("i"), hint = el.querySelector("span");
+    el.hidden = false;
+    let raf = 0, clipUntil = 0, quietSince = performance.now();
+    const loop = now => {
+      an.getFloatTimeDomainData(buf);
+      let sum = 0, clipped = 0; for (const v of buf) { sum += v * v; if (Math.abs(v) > 0.98) clipped++; }
+      const db = 20 * Math.log10(Math.sqrt(sum / buf.length) + 1e-9);      // circa -60 … 0
+      const pct = Math.max(0, Math.min(1, (db + 55) / 50));
+      fill.style.width = (pct * 100).toFixed(1) + "%";
+      if (clipped >= 4 && db > -20) clipUntil = now + 800; // distorsione vera, non un picco isolato
+      if (db > -38) quietSince = now;
+      const state = now < clipUntil ? "clip" : (now - quietSince > 1500 ? "low" : "ok");
+      el.dataset.state = state;
+      hint.textContent = state === "clip" ? "Troppo forte: allontana un po' il telefono" : state === "low" ? "Troppo piano: avvicinati o alza la voce" : "Volume giusto";
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => { cancelAnimationFrame(raf); try { srcN.disconnect(); } catch {} el.hidden = true; fill.style.width = "0"; };
+  }
   async function record(btn, st, onDone) {
     if (recorder) { recorder.stop(); return; }
     stopPlay(); AC().resume();
@@ -540,15 +642,18 @@ const OggOpus = (() => {
     const chunks = [];
     recorder = new MediaRecorder(stream);
     recorder.ondataavailable = e => e.data.size && chunks.push(e.data);
+    const stopMeter = METERS[btn.id] ? startMeter(stream, $(METERS[btn.id])) : () => {};
     const t0 = Date.now();
     const tick = setInterval(() => { const s = (Date.now() - t0) / 1000; st.textContent = "● " + Math.floor(s) + " s"; if (s >= MAX && recorder) recorder.stop(); }, 200);
     recorder.onstop = async () => {
-      clearInterval(tick); stream.getTracks().forEach(t => t.stop());
+      clearInterval(tick); stopMeter(); stream.getTracks().forEach(t => t.stop());
       btn.classList.remove("on"); btn.querySelector(".lbl").textContent = "Registra"; recorder = null; st.textContent = "";
+      updateWake();
       try { await onDone(await decode(new Blob(chunks, { type: chunks[0] && chunks[0].type }))); }
       catch { st.textContent = "Registrazione non leggibile, riprova."; }
     };
     recorder.start(); btn.classList.add("on"); btn.querySelector(".lbl").textContent = "Stop"; st.textContent = "● 0 s";
+    updateWake();
   }
 
   // ---------- testo al contrario + accento + karaoke ----------
@@ -968,9 +1073,91 @@ const OggOpus = (() => {
   $("tabLoggia").onclick = () => showTab("loggia");
   $("tabRadio").onclick = () => showTab("radio");
 
+  /* ---------- vocali ricevuti (Condividi → questa app) ----------
+     Il service worker salva il file e riapre l'app con ?shared=1 */
+  let sharedBlob = null;
+  async function checkShared() {
+    if (!new URLSearchParams(location.search).has("shared")) return;
+    history.replaceState(null, "", location.pathname);
+    try {
+      const c = await caches.open("vocali-ricevuti");
+      const r = await c.match("shared-audio");
+      if (!r) return;
+      sharedBlob = await r.blob();
+      await c.delete("shared-audio");
+      const name = decodeURIComponent(r.headers.get("x-name") || "");
+      $("sharedInfo").textContent = (name ? "«" + name + "» · " : "") + "Cosa vuoi farci?";
+      $("sharedDlg").showModal();
+    } catch {}
+  }
+  async function useShared(mode) {
+    $("sharedDlg").close();
+    if (!sharedBlob || recorder) return;
+    const blob = sharedBlob; sharedBlob = null;
+    let data;
+    try { data = await decode(blob); }
+    catch {
+      showTab(mode === "radio" ? "radio" : "loggia");
+      (mode === "radio" ? $("rSt1") : $("st1")).textContent = "Non riesco a leggere questo audio. Prova con un altro file.";
+      return;
+    }
+    if (mode === "radio") { showTab("radio"); rOriginal = data; await rProcess(true); }
+    else if (mode === "phrase") {
+      showTab("loggia");
+      phraseAudio = data; phraseRev = rev(data); phraseSpan = speechSpan(phraseRev);
+      $("phrase").value = ""; updateBack(); go(2); startTranscription();
+    } else { showTab("loggia"); mimicAudio = data; go(4); await process(true); }
+  }
+  $("shRadio").onclick = () => useShared("radio");
+  $("shPhrase").onclick = () => useShared("phrase");
+  $("shDirect").onclick = () => useShared("direct");
+  $("shCancel").onclick = () => { sharedBlob = null; $("sharedDlg").close(); };
+
+  /* ---------- impostazioni ---------- */
+  const APP_VERSION = "1.7 · 4 dicembre 2026";
+  const fmtBytes = b => b >= 1048576 ? (b / 1048576).toFixed(1) + " MB" : Math.round(b / 1024) + " KB";
+  async function modelSize() {
+    try {
+      if (!(await caches.has("transformers-cache"))) return 0;
+      const c = await caches.open("transformers-cache"); let total = 0;
+      for (const req of await c.keys()) {
+        const r = await c.match(req);
+        const len = +r.headers.get("content-length");
+        total += len || (await r.clone().blob()).size;
+      }
+      return total;
+    } catch { return 0; }
+  }
+  async function refreshSettings() {
+    $("setVersion").textContent = APP_VERSION;
+    $("setMsg").textContent = "";
+    try { const e = await navigator.storage.estimate(); $("setUsage").textContent = fmtBytes(e.usage || 0); }
+    catch { $("setUsage").textContent = "non disponibile"; }
+    const size = await modelSize();
+    $("setModel").textContent = size ? "scaricata · " + fmtBytes(size) : "non scaricata";
+    $("setDelModel").disabled = !size;
+  }
+  $("openSettings").onclick = () => { $("settingsDlg").showModal(); refreshSettings(); };
+  $("setClose").onclick = () => $("settingsDlg").close();
+  $("setDelModel").onclick = async () => {
+    if (worker) { worker.terminate(); worker = null; workerReady = false; }
+    try { await caches.delete("transformers-cache"); } catch {}
+    try { localStorage.removeItem(MODEL_KEY); } catch {}
+    await refreshSettings();
+    $("setMsg").textContent = "Modello cancellato.";
+  };
+  $("setReset").onclick = async () => {
+    try { Object.keys(localStorage).filter(k => k.startsWith("sr-") && k !== MODEL_KEY).forEach(k => localStorage.removeItem(k)); } catch {}
+    document.querySelector("input[name=preset][value=classica]").checked = true;
+    document.querySelector("input[name=rpreset][value=showman]").checked = true;
+    ["rNoise", "rPitch", "rTune"].forEach(id => $(id).checked = true);
+    $("setMsg").textContent = "Preferenze ripristinate.";
+  };
+
   window.__test = { Fonetica, OggOpus, radioEffect, toWav };
   go(1);
   if (store.get("sr-tab") === "radio") showTab("radio");
+  checkShared();
 })();
 </script>
 </body>

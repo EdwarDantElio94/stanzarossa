@@ -266,7 +266,7 @@ body.radio .floor{
         <p class="status" id="rSt"></p>
         <fieldset class="presets" id="rPresets">
           <legend>Apparecchio</legend>
-          <label class="preset"><input type="radio" name="rpreset" value="leggera" checked><span>Radio leggera<small>pulita, calda</small></span></label>
+          <label class="preset"><input type="radio" name="rpreset" value="showman" checked><span>Showman radiofonico<small>brillante, con eco</small></span></label>
           <label class="preset"><input type="radio" name="rpreset" value="grammofono"><span>Grammofono<small>disco consumato</small></span></label>
           <label class="preset"><input type="radio" name="rpreset" value="disturbata"><span>Disturbata<small>segnale debole</small></span></label>
         </fieldset>
@@ -808,10 +808,12 @@ const OggOpus = (() => {
   /* =========================================================
      RADIO ANNI '30
      ========================================================= */
+  // Tarati su un riferimento: voce concentrata tra 1,5 e 5 kHz, medio-bassi bassi,
+  // acuti fino a ~7,5 kHz, poca distorsione, molta compressione, eco da sala.
   const RADIO = {
-    leggera:    { hp: 320, lp: 3800, peakF: 1800, peakG: 5, drive: 2.5, hiss: 0.012, crackle: 0.25, hum: 0.000, wobble: 0,    drop: 0 },
-    grammofono: { hp: 450, lp: 3000, peakF: 1500, peakG: 7, drive: 4.5, hiss: 0.022, crackle: 1.00, hum: 0.006, wobble: 0.15, drop: 0 },
-    disturbata: { hp: 600, lp: 2600, peakF: 2000, peakG: 8, drive: 9,   hiss: 0.045, crackle: 0.55, hum: 0.004, wobble: 0.55, drop: 1 }
+    showman:    { hp: 380, mudF: 450, mudG: -8, presF: 2700, presG: 13, pres2F: 4800, pres2G: 3, lp: 6800, drive: 1.2, compT: -32, compR: 8, verbT: 1.2, verbW: 0.32, hiss: 0.003, crackle: 0.12, hum: 0,     wobble: 0,    drop: 0 },
+    grammofono: { hp: 420, mudF: 450, mudG: -7, presF: 2500, presG: 12, pres2F: 4200, pres2G: 2, lp: 5500, drive: 3,   compT: -28, compR: 6, verbT: 0.9, verbW: 0.25, hiss: 0.008, crackle: 0.9,  hum: 0.003, wobble: 0.1,  drop: 0 },
+    disturbata: { hp: 520, mudF: 450, mudG: -6, presF: 2600, presG: 12, pres2F: 4000, pres2G: 2, lp: 4800, drive: 6,   compT: -28, compR: 6, verbT: 0.8, verbW: 0.22, hiss: 0.02,  crackle: 0.5,  hum: 0.003, wobble: 0.5,  drop: 1 }
   };
   let rOriginal = null, rFinal = null, rFile = null, rRun = 0;
   const rPreset = () => RADIO[document.querySelector("input[name=rpreset]:checked").value];
@@ -845,21 +847,24 @@ const OggOpus = (() => {
   async function radioEffect(x) {
     const P = rPreset(), noise = $("rNoise").checked, pitch = $("rPitch").checked, tune = $("rTune").checked;
     const rate = pitch ? 1.07 : 1;
-    // 1) voce: banda stretta, nasale, saturata, piccola stanza
-    const len = Math.ceil(x.length / rate) + Math.ceil(0.5 * SR);
+    // 1) voce: brillante "a tromba", medio-bassi asciutti, molto compressa, eco da sala
+    const len = Math.ceil(x.length / rate) + Math.ceil((P.verbT + 0.3) * SR);
     const off = new OfflineAudioContext(1, len, SR);
     const src = off.createBufferSource(); src.buffer = makeBuf(off, x); src.playbackRate.value = rate;
     const chain = [];
-    for (let i = 0; i < 2; i++) { const f = off.createBiquadFilter(); f.type = "highpass"; f.frequency.value = P.hp; f.Q.value = 0.8; chain.push(f); }
-    const pk = off.createBiquadFilter(); pk.type = "peaking"; pk.frequency.value = P.peakF; pk.Q.value = 1.2; pk.gain.value = P.peakG; chain.push(pk);
-    const pre = off.createGain(); pre.gain.value = 1.6; chain.push(pre);
-    const ws = off.createWaveShaper(); ws.curve = distortionCurve(P.drive); ws.oversample = "2x"; chain.push(ws);
-    for (let i = 0; i < 2; i++) { const f = off.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = P.lp; f.Q.value = 0.8; chain.push(f); }
-    const comp = off.createDynamicsCompressor(); comp.threshold.value = -24; comp.ratio.value = 6; chain.push(comp);
+    const biq = (type, f, q, g = 0) => { const b = off.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; b.gain.value = g; chain.push(b); };
+    biq("highpass", P.hp, 0.7); biq("highpass", P.hp, 0.7);
+    biq("peaking", P.mudF, 1.0, P.mudG);
+    biq("peaking", P.presF, 0.9, P.presG);
+    biq("peaking", P.pres2F, 1.2, P.pres2G);
+    const comp = off.createDynamicsCompressor(); comp.threshold.value = P.compT; comp.ratio.value = P.compR; comp.attack.value = 0.004; comp.release.value = 0.12; chain.push(comp);
+    const pre = off.createGain(); pre.gain.value = 1.4; chain.push(pre);
+    const ws = off.createWaveShaper(); ws.curve = distortionCurve(P.drive); ws.oversample = "4x"; chain.push(ws);
+    biq("lowpass", P.lp, 0.7); biq("lowpass", P.lp, 0.7);
     let node = src; chain.forEach(n => { node.connect(n); node = n; });
-    const dry = off.createGain(); dry.gain.value = 0.85;
-    const conv = off.createConvolver(); conv.buffer = impulse(off, 0.45, 3.5);
-    const wet = off.createGain(); wet.gain.value = 0.22;
+    const dry = off.createGain(); dry.gain.value = 0.9;
+    const conv = off.createConvolver(); conv.buffer = impulse(off, P.verbT, 3);
+    const wet = off.createGain(); wet.gain.value = P.verbW;
     node.connect(dry); node.connect(conv); conv.connect(wet); dry.connect(off.destination); wet.connect(off.destination);
     src.start();
     let v = (await off.startRendering()).getChannelData(0).slice();
@@ -891,16 +896,18 @@ const OggOpus = (() => {
     out.set(intro, 0); out.set(v, intro.length); out.set(outro, intro.length + v.length);
     // 4) fruscio, crepitio e ronzio su tutto
     if (noise) {
-      let lpS = 0, hpPrev = 0, crack = 0;
-      const cp = P.crackle * 22 / SR; // scoppiettii al secondo
+      // fruscio solo nella zona della voce (circa 1–6 kHz), crepitio discreto
+      const a6 = 1 - Math.exp(-2 * Math.PI * 6000 / SR), a1 = 1 - Math.exp(-2 * Math.PI * 1000 / SR);
+      let l6 = 0, l1 = 0, crack = 0;
+      const cp = P.crackle * 18 / SR; // scoppiettii al secondo
       for (let i = 0; i < total; i++) {
         const w = Math.random() * 2 - 1;
-        lpS += 0.45 * (w - lpS);             // fruscio un po' scuro
-        const hiss = lpS - hpPrev * 0.6; hpPrev = lpS;
-        if (Math.random() < cp) crack += (Math.random() < 0.5 ? -1 : 1) * (0.08 + Math.random() * 0.35);
-        crack *= 0.86;
+        l6 += a6 * (w - l6); l1 += a1 * (l6 - l1);
+        const hiss = (l6 - l1) * 2;
+        if (Math.random() < cp) crack += (Math.random() < 0.5 ? -1 : 1) * (0.05 + Math.random() * 0.2);
+        crack *= 0.8;
         const hum = P.hum * (Math.sin(2 * Math.PI * 50 * i / SR) + 0.5 * Math.sin(2 * Math.PI * 100 * i / SR));
-        out[i] += hiss * P.hiss + crack * (0.4 + P.crackle * 0.4) + hum;
+        out[i] += hiss * P.hiss + crack * (0.15 + P.crackle * 0.25) + hum;
       }
     }
     let peak = 0; for (let i = 0; i < total; i++) peak = Math.max(peak, Math.abs(out[i]));
@@ -961,7 +968,7 @@ const OggOpus = (() => {
   $("tabLoggia").onclick = () => showTab("loggia");
   $("tabRadio").onclick = () => showTab("radio");
 
-  window.__test = { Fonetica, OggOpus };
+  window.__test = { Fonetica, OggOpus, radioEffect, toWav };
   go(1);
   if (store.get("sr-tab") === "radio") showTab("radio");
 })();

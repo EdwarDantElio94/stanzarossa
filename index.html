@@ -158,24 +158,8 @@ body.labo dialog.sheet{background:#0b1517}
 .fxcats button[aria-selected=true]{background:var(--brass);color:#0b1416;border-color:var(--brass)}
 .fxcats button.has-sel:not([aria-selected=true])::after{content:" •"}
 .fx-grid[hidden]{display:none}
-/* Laboratorio compatto: tutto in una schermata */
-#paneLab .stage{padding:14px 14px;gap:10px}
-#paneLab canvas.wave{height:44px}
-#paneLab .fx{gap:8px}
-#paneLab .fx-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-#paneLab .fx-grid .preset span{min-height:44px;padding:4px 3px;font-size:.78rem;line-height:1.15}
-#paneLab .fx2row{flex-direction:row;align-items:center;gap:10px}
-#paneLab .fx2row label{flex:none}
-#paneLab .fx2row select{flex:1;min-width:0;padding:8px 10px}
-#paneLab details.fine summary{padding:2px 0}
-#paneLab .actions{gap:8px}
-#paneLab button.act{padding:11px 18px}
-@media (max-width:390px){
-  #paneLab .stage{padding:12px 10px}
-  .fxcats button{font-size:.64rem;letter-spacing:-.01em}
-  #paneLab .fx-grid{gap:5px}
-  #paneLab .fx-grid .preset span{font-size:.7rem;padding:4px 2px}
-}
+
+
 .fx h4{margin:0;font:500 .74rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--brass)}
 .fx-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;border:0;margin:0;padding:0}
 .fx-grid .preset span{min-height:52px;font-size:.84rem;text-align:center}
@@ -230,11 +214,68 @@ details.fine .ctl input[type=range]{grid-column:1/-1;width:100%;accent-color:var
 
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){.big.on{animation:none;outline:4px solid #fff}.backwards .s{transition:none}}
+/* ===== impaginazione a schermo intero (nessuno scroll) ===== */
+body{min-height:100dvh}
+.wrap{padding-block:10px 0;gap:10px}
+.top{position:relative;width:100%;display:flex;align-items:center;justify-content:center;padding:0 34px}
+h1{font-size:clamp(1.35rem,6vw,1.9rem)}
+.gear{position:absolute;right:0;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;border:1px solid rgba(243,230,220,.3);background:rgba(0,0,0,.3);color:var(--ink-dim);font-size:1.05rem;line-height:1;cursor:pointer;padding:0}
+.tabs button{padding:8px 6px;font-size:.84rem}
+.steps li{gap:4px;font-size:.64rem}
+.tabpane{width:100%;display:flex;flex-direction:column;gap:10px}
+.tabpane[hidden]{display:none}
+.stage{padding:14px 14px;gap:10px}
+.view{gap:10px}
+.view h2{font-size:1.2rem}
+.hint{margin:-4px 0 0;font-size:.86rem}
+.legend{margin:-4px 0 0}
+.big{width:112px;height:112px;font-size:.98rem}
+.big .dot{width:26px;height:26px}
+.backwards{padding:10px 10px;font-size:clamp(1.15rem,5.4vw,1.55rem);line-height:1.45}
+.backwards.small{font-size:clamp(.98rem,4.4vw,1.2rem)}
+textarea{min-height:0;padding:8px 10px}
+.labrow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.labrow label{font-size:.8rem;font-family:var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--brass)}
+button.pill.sm{padding:6px 12px;font-size:.82rem}
+canvas.wave{height:46px}
+.presets legend{margin-bottom:4px}
+.preset span{min-height:50px;padding:6px 4px;font-size:.86rem}
+.actions{gap:8px}
+button.act{padding:11px 16px;font-size:.98rem}
+.act-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.toggles{flex-direction:row;gap:8px}
+.toggle{flex:1;justify-content:center;gap:8px;padding:8px 6px;border:1px solid rgba(243,230,220,.2);border-radius:6px;font-size:.86rem}
+.toggle input{width:18px;height:18px}
+details.fine summary{padding:2px 0}
+.fx{gap:8px}
+.fx-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.fx-grid .preset span{min-height:44px;padding:4px 3px;font-size:.78rem;line-height:1.15}
+.fx2row{flex-direction:row;align-items:center;gap:10px}
+.fx2row label{flex:none}
+.fx2row select{flex:1;min-width:0;padding:8px 10px}
+/* pavimento: decorazione fissa in fondo, sotto il contenuto */
+.floor{position:fixed;left:0;right:0;bottom:0;height:56px;margin:0;z-index:-1}
+.wrap{padding-bottom:12px}
+@media (max-width:390px){
+  .stage{padding:12px 10px}
+  .fxcats button{font-size:.64rem;letter-spacing:-.01em}
+  .fx-grid{gap:5px}
+  .fx-grid .preset span{font-size:.7rem;padding:4px 2px}
+  .preset span{font-size:.8rem}
+}
+@media (max-height:720px){
+  .big{width:96px;height:96px}
+  canvas.wave{height:38px}
+  .view h2{font-size:1.1rem}
+}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1 id="title">Voce dalla Stanza Rossa</h1>
+  <div class="top">
+    <h1 id="title">Voce dalla Stanza Rossa</h1>
+    <button class="gear" id="openSettings" type="button" aria-label="Impostazioni">⚙</button>
+  </div>
 
   <button class="act gold install" id="installBtn" type="button">Installa l'app</button>
 
@@ -258,14 +299,9 @@ details.fine .ctl input[type=range]{grid-column:1/-1;width:100%;accent-color:var
       <h2>Scrivi la tua frase</h2>
 
       <div class="field">
-        <label for="phrase">La tua frase</label>
-        <textarea id="phrase" placeholder="Scrivi qui la frase da dire al contrario"></textarea>
-        <div class="tx">
-          <p class="status" id="st2" style="text-align:left"></p>
-          <div class="row">
-            <button class="pill" id="txDictate" type="button" hidden>🎤 Detta la frase</button>
-          </div>
-        </div>
+        <div class="labrow"><label for="phrase">La tua frase</label><button class="pill sm" id="txDictate" type="button" hidden>🎤 Detta la frase</button></div>
+        <textarea id="phrase" rows="2" placeholder="Scrivi qui la frase da dire al contrario"></textarea>
+        <p class="status" id="st2" style="text-align:left"></p>
       </div>
 
       <div class="field">
@@ -304,10 +340,14 @@ details.fine .ctl input[type=range]{grid-column:1/-1;width:100%;accent-color:var
       </fieldset>
       <div class="actions">
         <button class="act share" id="share" type="button">Condividi su WhatsApp</button>
-        <button class="act ghost" id="save4" type="button">⬇ Salva sul telefono</button>
-        <button class="act gold" id="play4" type="button">▶ Riascolta</button>
-        <button class="act ghost" id="redo3" type="button">Rifai l'imitazione</button>
-        <button class="link" id="restart" type="button">Nuova frase</button>
+        <div class="act-row">
+          <button class="act gold" id="play4" type="button">▶ Riascolta</button>
+          <button class="act ghost" id="save4" type="button">⬇ Salva</button>
+        </div>
+        <div class="act-row">
+          <button class="act ghost" id="redo3" type="button">Rifai l'imitazione</button>
+          <button class="act ghost" id="restart" type="button">Nuova frase</button>
+        </div>
       </div>
     </section>
 
@@ -338,8 +378,8 @@ details.fine .ctl input[type=range]{grid-column:1/-1;width:100%;accent-color:var
           <label class="preset"><input type="radio" name="rpreset" value="disturbata"><span>Disturbata<small>segnale debole</small></span></label>
         </fieldset>
         <div class="toggles">
-          <label class="toggle">Fruscio e crepitio<input type="checkbox" id="rNoise" checked></label>
-          <label class="toggle">Sintonizzazione all'inizio e alla fine<input type="checkbox" id="rTune" checked></label>
+          <label class="toggle"><input type="checkbox" id="rNoise" checked>Fruscio</label>
+          <label class="toggle"><input type="checkbox" id="rTune" checked>Sintonia inizio/fine</label>
         </div>
         <details class="fine" id="rFine">
           <summary>Ritocco fine</summary>
@@ -355,8 +395,10 @@ details.fine .ctl input[type=range]{grid-column:1/-1;width:100%;accent-color:var
         </details>
         <div class="actions">
           <button class="act share" id="rShare" type="button">Condividi su WhatsApp</button>
-          <button class="act ghost" id="rSave" type="button">⬇ Salva sul telefono</button>
-          <button class="act gold" id="rPlay" type="button">▶ Riascolta</button>
+          <div class="act-row">
+            <button class="act gold" id="rPlay" type="button">▶ Riascolta</button>
+            <button class="act ghost" id="rSave" type="button">⬇ Salva</button>
+          </div>
           <button class="act ghost" id="rAgain" type="button">● Nuova registrazione</button>
         </div>
       </section>
@@ -442,16 +484,19 @@ details.fine .ctl input[type=range]{grid-column:1/-1;width:100%;accent-color:var
         </details>
         <div class="actions">
           <button class="act share" id="lShare" type="button">Condividi su WhatsApp</button>
-          <button class="act ghost" id="lSave" type="button">⬇ Salva sul telefono</button>
-          <button class="act gold" id="lPlay" type="button">▶ Riascolta</button>
-          <button class="act ghost" id="lOrig" type="button">Ascolta l'originale</button>
-          <button class="act ghost" id="lAgain" type="button">● Nuova registrazione</button>
+          <div class="act-row">
+            <button class="act gold" id="lPlay" type="button">▶ Riascolta</button>
+            <button class="act ghost" id="lSave" type="button">⬇ Salva</button>
+          </div>
+          <div class="act-row">
+            <button class="act ghost" id="lOrig" type="button">Originale</button>
+            <button class="act ghost" id="lAgain" type="button">● Nuova</button>
+          </div>
         </div>
       </section>
     </div>
   </div>
 
-  <button class="link footer-link" id="openSettings" type="button">⚙ Impostazioni</button>
 </div>
 <div class="floor" aria-hidden="true"></div>
 
@@ -1831,7 +1876,7 @@ const OggOpus = (() => {
   $("shCancel").onclick = () => { sharedBlob = null; $("sharedDlg").close(); };
 
   /* ---------- impostazioni ---------- */
-  const APP_VERSION = "2.6 · 5 dicembre 2026";
+  const APP_VERSION = "2.7 · 5 dicembre 2026";
   const fmtBytes = b => b >= 1048576 ? (b / 1048576).toFixed(1) + " MB" : Math.round(b / 1024) + " KB";
   async function modelSize() {
     try {

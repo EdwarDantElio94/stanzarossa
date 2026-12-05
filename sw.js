@@ -1,5 +1,5 @@
 // Service worker: tiene l'app in cache per usarla offline.
-const CACHE = "stanza-rossa-v16";
+const CACHE = "stanza-rossa-v17";
 const SHARE_CACHE = "vocali-ricevuti"; // nome diverso: non viene cancellato agli aggiornamenti
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 // Oltre ai file dell'app, salvo i font.

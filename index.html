@@ -362,6 +362,12 @@ details.fine .ctl input[type=range]{grid-column:1/-1;width:100%;accent-color:var
             <label class="preset"><input type="radio" name="lfx" value="mostro"><span>Mostro</span></label>
             <label class="preset"><input type="radio" name="lfx" value="demone"><span>Demone</span></label>
             <label class="preset"><input type="radio" name="lfx" value="alieno"><span>Alieno</span></label>
+            <label class="preset"><input type="radio" name="lfx" value="gigante"><span>Gigante</span></label>
+            <label class="preset"><input type="radio" name="lfx" value="folletto"><span>Folletto</span></label>
+            <label class="preset"><input type="radio" name="lfx" value="vocoder"><span>Vocoder</span></label>
+            <label class="preset"><input type="radio" name="lfx" value="autotune"><span>Autotune</span></label>
+            <label class="preset"><input type="radio" name="lfx" value="sussurro"><span>Sussurro</span></label>
+            <label class="preset"><input type="radio" name="lfx" value="angelodemone"><span>Angelo e demone</span></label>
           </div>
           <h4>Ambienti</h4>
           <div class="fx-grid">
@@ -369,6 +375,9 @@ details.fine .ctl input[type=range]{grid-column:1/-1;width:100%;accent-color:var
             <label class="preset"><input type="radio" name="lfx" value="montagna"><span>Eco di montagna</span></label>
             <label class="preset"><input type="radio" name="lfx" value="acqua"><span>Sott'acqua</span></label>
             <label class="preset"><input type="radio" name="lfx" value="coro"><span>Coro</span></label>
+            <label class="preset"><input type="radio" name="lfx" value="bagno"><span>Bagno piastrellato</span></label>
+            <label class="preset"><input type="radio" name="lfx" value="armadio"><span>Dentro l'armadio</span></label>
+            <label class="preset"><input type="radio" name="lfx" value="stazione"><span>Annuncio in stazione</span></label>
           </div>
           <h4>Apparecchi</h4>
           <div class="fx-grid">
@@ -376,12 +385,21 @@ details.fine .ctl input[type=range]{grid-column:1/-1;width:100%;accent-color:var
             <label class="preset"><input type="radio" name="lfx" value="megafono"><span>Megafono</span></label>
             <label class="preset"><input type="radio" name="lfx" value="telefono"><span>Telefono anni '80</span></label>
             <label class="preset"><input type="radio" name="lfx" value="nastro"><span>Nastro che rallenta</span></label>
+            <label class="preset"><input type="radio" name="lfx" value="astronauta"><span>Astronauta</span></label>
+            <label class="preset"><input type="radio" name="lfx" value="ottobit"><span>Videogioco 8‑bit</span></label>
+            <label class="preset"><input type="radio" name="lfx" value="vhs"><span>Videocassetta</span></label>
           </div>
           <h4>Combinazioni a tema</h4>
           <div class="fx-grid">
             <label class="preset"><input type="radio" name="lfx" value="aldila"><span>Dall'aldilà</span></label>
             <label class="preset"><input type="radio" name="lfx" value="fantasma"><span>Fantasma</span></label>
             <label class="preset"><input type="radio" name="lfx" value="annunciatore"><span>Annunciatore</span></label>
+          </div>
+          <h4>Divertenti</h4>
+          <div class="fx-grid">
+            <label class="preset"><input type="radio" name="lfx" value="ventilatore"><span>Ventilatore</span></label>
+            <label class="preset"><input type="radio" name="lfx" value="glitch"><span>Glitch</span></label>
+            <label class="preset"><input type="radio" name="lfx" value="ecoinverso"><span>Eco al contrario</span></label>
           </div>
         </fieldset>
         <div class="field">
@@ -1136,14 +1154,18 @@ const OggOpus = (() => {
   };
 
   /* =========================================================
-     LABORATORIO: 16 effetti, tutti calcolati sul telefono
+     LABORATORIO: 31 effetti, tutti calcolati sul telefono
      ========================================================= */
   let lOriginal = null, lFinal = null, lFile = null, lRun = 0;
   const FX_NAMES = {
     robot: "Robot", elio: "Elio", mostro: "Mostro", demone: "Demone", alieno: "Alieno",
     cattedrale: "Cattedrale", montagna: "Eco di montagna", acqua: "Sott'acqua", coro: "Coro",
     walkie: "Walkie-talkie", megafono: "Megafono", telefono: "Telefono anni '80", nastro: "Nastro che rallenta",
-    aldila: "Dall'aldilà", fantasma: "Fantasma", annunciatore: "Annunciatore"
+    aldila: "Dall'aldilà", fantasma: "Fantasma", annunciatore: "Annunciatore",
+    gigante: "Gigante", folletto: "Folletto", vocoder: "Vocoder", autotune: "Autotune", sussurro: "Sussurro", angelodemone: "Angelo e demone",
+    bagno: "Bagno piastrellato", armadio: "Dentro l'armadio", stazione: "Annuncio in stazione",
+    astronauta: "Astronauta", ottobit: "Videogioco 8-bit", vhs: "Videocassetta",
+    ventilatore: "Ventilatore", glitch: "Glitch", ecoinverso: "Eco al contrario"
   };
   (() => {
     const f = store.get("sr-lfx"); if (f && FX_NAMES[f]) document.querySelector(`input[name=lfx][value=${f}]`).checked = true;
@@ -1238,7 +1260,7 @@ const OggOpus = (() => {
   }
   const silence = sec => new Float32Array(Math.ceil(sec * SR));
 
-  // --- i 16 effetti (a = intensità 0…1) ---
+  // --- i 31 effetti (a = intensità 0…1) ---
   const FX = {
     async robot(x, a) {
       return renderFx(x, (off, src) => {
@@ -1384,8 +1406,219 @@ const OggOpus = (() => {
         chain(voice, pd, mkVerb(off, 1.8 + a * 1.0, 2.6), mkFilter(off, "lowpass", 4500), mkFilter(off, "highpass", 180), mkGain(off, 0.12 + a * 0.16), sum);
         return sum;
       }, { rate: r, tail: 2.9 });
+    },
+    // ===== nuovi effetti =====
+    async gigante(x, a) {
+      // molto più grave e un po' più lento, timbro scurito
+      const r = 0.72 - a * 0.14;
+      return renderFx(wsola(x, r), (off, src) => withVerb(off, chain(src, mkFilter(off, "lowshelf", 180, 0.7, 4 + a * 3), mkFilter(off, "lowpass", 3600 - a * 1200), off.createDynamicsCompressor()), 1.6, 0.18 + a * 0.12, 2.5), { rate: r * (0.94 - a * 0.06), tail: 1.7 });
+    },
+    async folletto(x, a) {
+      // più acuta ma alla stessa velocità
+      const r = 1.35 + a * 0.4;
+      return renderFx(wsola(x, r), (off, src) => chain(src, mkFilter(off, "highpass", 220), mkFilter(off, "highshelf", 5000, 0.7, -2)), { rate: r, tail: 0.1 });
+    },
+    async vocoder(x, a) {
+      // la voce "suona" un accordo di sintetizzatore
+      const chord = [110, 138.59, 164.81, 220];
+      const v = await vocode(x, 18, 6, off => {
+        const g = mkGain(off, 0.25);
+        chord.forEach((f, i) => { const o = off.createOscillator(); o.type = "sawtooth"; o.frequency.value = f; o.detune.value = (i % 2 ? 6 : -6); o.connect(g); o.start(); });
+        return g;
+      });
+      const sib = await renderFx(x, (off, src) => chain(src, mkFilter(off, "highpass", 5000, 0.8), mkGain(off, 0.6)), { tail: 0 });
+      let out = mix(normPeak(v), sib, 0.5); out = mix(out, x, 0.35 * (1 - a));
+      return renderFx(out, (off, src) => withVerb(off, chain(src, off.createDynamicsCompressor()), 1.2, 0.18), { tail: 1.2 });
+    },
+    async autotune(x, a) {
+      // intonazione che salta a scalini da una nota all'altra
+      return autotuneFx(x, a);
+    },
+    async sussurro(x, a) {
+      // solo fiato: la voce guida un rumore al posto delle corde vocali
+      const v = await vocode(x, 22, 5, off => {
+        const n = off.createBufferSource(), len = SR * 2, b = off.createBuffer(1, len, SR), d = b.getChannelData(0);
+        for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+        n.buffer = b; n.loop = true; n.start(); return n;
+      });
+      const out = mix(normPeak(v), x, 0.3 * (1 - a));
+      return renderFx(out, (off, src) => withVerb(off, chain(src, mkFilter(off, "highpass", 300), mkFilter(off, "peaking", 3500, 0.8, 3)), 0.9, 0.12), { tail: 0.9 });
+    },
+    async angelodemone(x, a) {
+      // tre voci insieme: normale, un'ottava sopra e un'ottava sotto
+      const up = await pitchShiftHQ(x, 2), down = await pitchShiftHQ(x, 0.5);
+      const layered = mix(mix(x, up, 0.35 + a * 0.3), down, 0.45 + a * 0.35);
+      return renderFx(layered, (off, src) => withVerb(off, chain(src, mkFilter(off, "highpass", 60), off.createDynamicsCompressor()), 2.4, 0.25 + a * 0.2, 2.2), { tail: 2.5 });
+    },
+    async bagno(x, a) {
+      // stanza piccola piastrellata: riflessioni ravvicinate e brillanti
+      return renderFx(x, (off, src) => {
+        const sum = mkGain(off, 1); src.connect(sum);
+        [[0.007, 0.5], [0.011, 0.42], [0.017, 0.35], [0.023, 0.3]].forEach(([t, g]) => {
+          const d = off.createDelay(0.05); d.delayTime.value = t; const fb = mkGain(off, g * (0.6 + a * 0.5));
+          chain(src, d, mkFilter(off, "highpass", 300), fb); fb.connect(d); fb.connect(sum);
+        });
+        const out = chain(sum, mkGain(off, 0.45), mkFilter(off, "peaking", 2500, 1, 3));
+        return withVerb(off, out, 0.9 + a * 0.5, 0.3 + a * 0.25, 2.5);
+      }, { tail: 1.5 });
+    },
+    async armadio(x, a) {
+      // chiusa in una scatola: ovattata, con risonanze del legno
+      return renderFx(x, (off, src) => withVerb(off, chain(src,
+        mkFilter(off, "lowpass", 1400 - a * 700, 1.2), mkFilter(off, "lowpass", 2200 - a * 900),
+        mkFilter(off, "peaking", 240, 4, 5 + a * 4), mkFilter(off, "peaking", 520, 5, 4 + a * 3),
+        mkGain(off, 1.2), off.createDynamicsCompressor()), 0.18, 0.4, 4), { tail: 0.3 });
+    },
+    async stazione(x, a) {
+      // altoparlante di stazione: tre note, voce dai diffusori e una sala enorme
+      const v = await renderFx(x, (off, src) => {
+        const pa = chain(src, mkFilter(off, "highpass", 350, 0.8), mkFilter(off, "peaking", 2500, 1, 5), mkShaper(off, 1.5), mkFilter(off, "lowpass", 5500), off.createDynamicsCompressor());
+        const sum = mkGain(off, 1); pa.connect(sum);
+        const sl = off.createDelay(0.5); sl.delayTime.value = 0.18; chain(pa, sl, mkGain(off, 0.25), sum);
+        return withVerb(off, sum, 3.2 + a * 1.5, 0.3 + a * 0.3, 2);
+      }, { tail: 4.8 });
+      const bell = { decay: 2.5, harm: [[2, 0.2], [3, 0.08]] };
+      const chime = mix(mix(tone(1.2, 523.25, 0.25, bell), concat(silence(0.35), tone(1.2, 659.25, 0.25, bell))), concat(silence(0.7), tone(1.6, 783.99, 0.25, bell)));
+      const roomChime = await renderFx(chime, (off, src) => withVerb(off, src, 2.5, 0.35, 2), { tail: 2.5 });
+      return concat(roomChime.subarray(0, Math.floor(SR * 2.4)), v);
+    },
+    async astronauta(x, a) {
+      // radio dallo spazio: bip all'apertura e alla chiusura, banda stretta, fruscio
+      const v = await renderFx(x, (off, src) => chain(src, mkFilter(off, "highpass", 300, 0.9), mkFilter(off, "highpass", 300, 0.9), mkFilter(off, "peaking", 1800, 1, 4), mkShaper(off, 1.5 + a * 3), mkFilter(off, "lowpass", 3000, 0.9), mkFilter(off, "lowpass", 3000, 0.9), off.createDynamicsCompressor()), { tail: 0.05 });
+      const hiss = noiseBurst(v.length / SR, 600, 4000, 0.02 + a * 0.03);
+      const open = tone(0.25, 2525, 0.22), close = tone(0.25, 2475, 0.22);
+      return concat(open, silence(0.08), mix(v, hiss), silence(0.08), close);
+    },
+    async ottobit(x, a) {
+      // voce "sgranata" come nelle vecchie console
+      const hold = 3 + Math.round(a * 5), levels = Math.pow(2, 7 - Math.round(a * 3));
+      const y = new Float32Array(x.length); let h = 0;
+      for (let i = 0; i < x.length; i++) { if (i % hold === 0) h = Math.round(x[i] * levels) / levels; y[i] = h; }
+      return renderFx(y, (off, src) => chain(src, mkFilter(off, "highpass", 150), mkFilter(off, "lowpass", 9000)), { tail: 0.05 });
+    },
+    async vhs(x, a) {
+      // nastro consumato: ondeggia, perde colpi e fruscia
+      const v = await renderFx(x, (off, src) => {
+        const d = off.createDelay(0.1); d.delayTime.value = 0.02;
+        mkLfo(off, 0.45, 0.0015 + a * 0.003, d.delayTime); mkLfo(off, 7, 0.0002 + a * 0.0003, d.delayTime);
+        return chain(src, d, mkFilter(off, "highpass", 120), mkShaper(off, 1.5 + a * 2), mkFilter(off, "lowpass", 6500 - a * 2500), mkFilter(off, "peaking", 300, 0.8, 2));
+      }, { tail: 0.1 });
+      // perdite di segnale
+      const drops = Math.floor(v.length / SR * (0.4 + a * 1.2));
+      for (let k = 0; k < drops; k++) {
+        const at = Math.floor(Math.random() * v.length), len = Math.floor(SR * (0.03 + Math.random() * 0.12)), depth = 0.5 + a * 0.45;
+        for (let i = 0; i < len && at + i < v.length; i++) v[at + i] *= 1 - depth * Math.sin(Math.PI * i / len);
+      }
+      return mix(v, noiseBurst(v.length / SR, 1500, 9000, 0.012 + a * 0.02));
+    },
+    async ventilatore(x, a) {
+      // come parlare davanti alle pale: voce tremolante e "tagliuzzata"
+      const f = 11 + a * 6, depth = 0.5 + a * 0.45, y = new Float32Array(x.length);
+      for (let i = 0; i < x.length; i++) { const s = 0.5 + 0.5 * Math.sin(2 * Math.PI * f * i / SR); y[i] = x[i] * (1 - depth * s * s); }
+      const v = await renderFx(y, (off, src) => {
+        const lp = mkFilter(off, "lowpass", 3500, 1.5); mkLfo(off, f, 1500, lp.frequency);
+        return chain(src, lp);
+      }, { tail: 0.05 });
+      return mix(v, noiseBurst(v.length / SR, 80, 900, 0.01 + a * 0.01));
+    },
+    async glitch(x, a) {
+      // l'audio s'inceppa: pezzetti ripetuti a raffica
+      const out = []; let i = 0;
+      const fade = n => { const c = Math.min(64, n >> 2); return (k) => Math.min(1, k / c, (n - k) / c); };
+      while (i < x.length) {
+        const L = Math.floor(SR * (0.05 + Math.random() * 0.1));
+        const seg = x.subarray(i, Math.min(x.length, i + L));
+        if (Math.random() < 0.1 + a * 0.2 && seg.length > 256) {
+          const reps = 2 + Math.floor(Math.random() * (2 + a * 2)), f = fade(seg.length);
+          const fast = Math.random() < 0.3;
+          for (let r = 0; r < reps; r++) {
+            const s = new Float32Array(fast ? seg.length >> 1 : seg.length);
+            for (let k = 0; k < s.length; k++) s[k] = seg[fast ? k * 2 : k] * (fast ? Math.min(1, k / 32, (s.length - k) / 32) : f(k));
+            out.push(s);
+          }
+        } else out.push(seg);
+        i += L;
+      }
+      return concat(...out);
+    },
+    async ecoinverso(x, a) {
+      // l'eco arriva prima delle parole
+      const pre = rev(await renderFx(rev(x), (off, src) => withVerb(off, src, 1.6 + a * 1.2, 0.5 + a * 0.6, 2.2, 0.7), { tail: 2.9 }));
+      return renderFx(pre, (off, src) => chain(src, mkFilter(off, "highpass", 120)), { tail: 0.3 });
     }
   };
+
+  // vocoder a canali: l'inviluppo di ogni banda della voce comanda la stessa banda del suono portante
+  async function vocode(x, bands, q, carrierFn) {
+    let pk = 0; for (let i = 0; i < x.length; i++) pk = Math.max(pk, Math.abs(x[i]));
+    const xin = pk > 0 ? x.map(v => v * 0.9 / pk) : x;
+    return renderFx(xin, (off, src) => {
+      const carrier = carrierFn(off), out = mkGain(off, 1);
+      const absCurve = new Float32Array(1025); for (let i = 0; i < 1025; i++) absCurve[i] = Math.abs(i / 512 - 1);
+      for (let b = 0; b < bands; b++) {
+        const f = 120 * Math.pow(7000 / 120, b / (bands - 1));
+        const env = off.createWaveShaper(); env.curve = absCurve;
+        const smooth1 = mkFilter(off, "lowpass", 35, 0.7), smooth2 = mkFilter(off, "lowpass", 35, 0.7);
+        chain(src, mkFilter(off, "bandpass", f, q), mkFilter(off, "bandpass", f, q), env, smooth1, smooth2);
+        const vca = mkGain(off, 0); smooth2.connect(vca.gain);
+        chain(carrier, mkFilter(off, "bandpass", f, q), mkFilter(off, "bandpass", f, q), vca, out);
+      }
+      return out;
+    }, { tail: 0.2 });
+  }
+
+  // autotune "duro": stima la nota, la arrotonda al semitono e corregge con un cambio di velocità
+  // variabile + WSOLA che rimette a posto i tempi
+  async function autotuneFx(x, a) {
+    // 1) stima del tono ogni 10 ms (su segnale ridotto a 11 kHz)
+    const D = 4, xs = new Float32Array(Math.floor(x.length / D));
+    for (let i = 0; i < xs.length; i++) xs[i] = (x[i * D] + x[i * D + 1] + x[i * D + 2] + x[i * D + 3]) / 4;
+    const sr = SR / D, hop = Math.round(sr * 0.01), N = 512, minL = Math.floor(sr / 500), maxL = Math.ceil(sr / 70);
+    const frames = Math.ceil(xs.length / hop), ratio = new Float32Array(frames).fill(1);
+    let gate = 0; for (let i = 0; i < xs.length; i++) gate = Math.max(gate, Math.abs(xs[i])); gate *= 0.03;
+    for (let k = 0; k < frames; k++) {
+      const s = k * hop; if (s + N + maxL >= xs.length) break;
+      let e0 = 0, pk = 0; for (let i = 0; i < N; i += 2) { e0 += xs[s + i] * xs[s + i]; pk = Math.max(pk, Math.abs(xs[s + i])); }
+      if (pk < gate) continue;
+      const ncAt = L => { let c = 0, e1 = 0; for (let i = 0; i < N; i += 2) { c += xs[s + i] * xs[s + i + L]; e1 += xs[s + i + L] * xs[s + i + L]; } return c / Math.sqrt(e0 * e1 + 1e-12); };
+      let best = 0, bestL = 0;
+      for (let L = minL; L <= maxL; L++) { const nc = ncAt(L); if (nc > best) { best = nc; bestL = L; } }
+      if (best < 0.6) continue;
+      // affino il picco tra due campioni (interpolazione parabolica) per stimare la nota al centesimo
+      const c1 = ncAt(bestL - 1), c3 = ncAt(bestL + 1), den = c1 - 2 * best + c3;
+      const lag = bestL + (den < 0 ? 0.5 * (c1 - c3) / den : 0);
+      const f0 = sr / lag, midi = 69 + 12 * Math.log2(f0 / 440);
+      ratio[k] = Math.pow(2, (Math.round(midi) - midi) / 12);
+    }
+    // 2) quanto in fretta salta alla nota: più intensità = più "robotico"
+    const tc = 0.08 - a * 0.075, alpha = 1 - Math.exp(-0.01 / tc);
+    let r = 1; for (let k = 0; k < frames; k++) { r += alpha * (ratio[k] - r); ratio[k] = r; }
+    const rAt = i => ratio[Math.min(frames - 1, Math.floor(i / (SR * 0.01)))];
+    // 3) lettura a velocità variabile (cambia il tono) ricordando da dove leggo
+    const y = [], pos = []; let p = 0;
+    while (p < x.length - 1) { const i0 = Math.floor(p), f = p - i0; y.push(x[i0] * (1 - f) + x[i0 + 1] * f); pos.push(p); p += rAt(p); }
+    const Y = Float32Array.from(y);
+    // 4) WSOLA guidato: ogni blocco d'uscita prende il pezzo di Y che corrisponde a quell'istante originale
+    const Wn = 1024, Hs = Wn >> 1, TOL = 160, out = new Float32Array(x.length + Wn), norm = new Float32Array(x.length + Wn);
+    const w = new Float32Array(Wn); for (let i = 0; i < Wn; i++) w[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / Wn);
+    let j = 0, prev = 0;
+    for (let k = 0; k * Hs < x.length; k++) {
+      const t = k * Hs; while (j < pos.length - 1 && pos[j] < t) j++;
+      let best = Math.max(0, Math.min(j, Y.length - Wn - 1));
+      if (k > 0) {
+        const nat = prev + Hs; let bestC = -Infinity;
+        for (let d = -TOL; d <= TOL; d += 3) {
+          const c0 = j + d; if (c0 < 0 || c0 + Wn >= Y.length || nat + Wn >= Y.length) continue;
+          let c = 0; for (let i = 0; i < Wn; i += 8) c += Y[c0 + i] * Y[nat + i];
+          if (c > bestC) { bestC = c; best = c0; }
+        }
+      }
+      for (let i = 0; i < Wn; i++) { const q = best + i; if (q >= Y.length) break; out[t + i] += Y[q] * w[i]; norm[t + i] += w[i]; }
+      prev = best;
+    }
+    for (let i = 0; i < x.length; i++) if (norm[i] > 1e-3) out[i] /= Math.max(norm[i], 0.5);
+    return renderFx(out.subarray(0, x.length), (off, src) => withVerb(off, chain(src, mkFilter(off, "highpass", 90), mkFilter(off, "highshelf", 6000, 0.7, 2), off.createDynamicsCompressor()), 1.0, 0.12), { tail: 1.0 });
+  }
 
   const normPeak = d => { let p = 0; for (let i = 0; i < d.length; i++) p = Math.max(p, Math.abs(d[i])); if (p > 0) for (let i = 0; i < d.length; i++) d[i] *= 0.9 / p; return d; };
   async function labEffect(x) {
@@ -1503,7 +1736,7 @@ const OggOpus = (() => {
   $("shCancel").onclick = () => { sharedBlob = null; $("sharedDlg").close(); };
 
   /* ---------- impostazioni ---------- */
-  const APP_VERSION = "2.3 · 4 dicembre 2026";
+  const APP_VERSION = "2.4 · 5 dicembre 2026";
   const fmtBytes = b => b >= 1048576 ? (b / 1048576).toFixed(1) + " MB" : Math.round(b / 1024) + " KB";
   async function modelSize() {
     try {

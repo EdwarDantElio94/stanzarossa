@@ -152,6 +152,30 @@ body.labo .floor{
 .fx{width:100%;display:flex;flex-direction:column;gap:12px;text-align:left;border:0;margin:0;padding:0;min-width:0}
 body.labo .stage{background:rgba(6,16,18,.9);border-color:rgba(95,208,189,.3)}
 body.labo dialog.sheet{background:#0b1517}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.fxcats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;width:100%}
+.fxcats button{font:600 .74rem/1.15 var(--body);color:var(--brass);background:transparent;border:1px solid rgba(95,208,189,.3);border-radius:4px;padding:8px 1px;cursor:pointer;-webkit-tap-highlight-color:transparent;overflow-wrap:anywhere}
+.fxcats button[aria-selected=true]{background:var(--brass);color:#0b1416;border-color:var(--brass)}
+.fxcats button.has-sel:not([aria-selected=true])::after{content:" •"}
+.fx-grid[hidden]{display:none}
+/* Laboratorio compatto: tutto in una schermata */
+#paneLab .stage{padding:14px 14px;gap:10px}
+#paneLab canvas.wave{height:44px}
+#paneLab .fx{gap:8px}
+#paneLab .fx-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#paneLab .fx-grid .preset span{min-height:44px;padding:4px 3px;font-size:.78rem;line-height:1.15}
+#paneLab .fx2row{flex-direction:row;align-items:center;gap:10px}
+#paneLab .fx2row label{flex:none}
+#paneLab .fx2row select{flex:1;min-width:0;padding:8px 10px}
+#paneLab details.fine summary{padding:2px 0}
+#paneLab .actions{gap:8px}
+#paneLab button.act{padding:11px 18px}
+@media (max-width:390px){
+  #paneLab .stage{padding:12px 10px}
+  .fxcats button{font-size:.64rem;letter-spacing:-.01em}
+  #paneLab .fx-grid{gap:5px}
+  #paneLab .fx-grid .preset span{font-size:.7rem;padding:4px 2px}
+}
 .fx h4{margin:0;font:500 .74rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--brass)}
 .fx-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;border:0;margin:0;padding:0}
 .fx-grid .preset span{min-height:52px;font-size:.84rem;text-align:center}
@@ -354,9 +378,15 @@ details.fine .ctl input[type=range]{grid-column:1/-1;width:100%;accent-color:var
         <canvas class="wave" id="lWave"></canvas>
         <p class="status" id="lSt"></p>
         <fieldset class="fx" id="lFx">
-          <legend class="lab" style="padding:0;margin-bottom:4px">Effetto</legend>
-          <h4>Voce trasformata</h4>
-          <div class="fx-grid">
+          <legend class="sr-only">Effetto</legend>
+          <div class="fxcats" id="lCats" role="tablist">
+            <button type="button" role="tab" data-cat="voce">Voce</button>
+            <button type="button" role="tab" data-cat="ambienti">Ambienti</button>
+            <button type="button" role="tab" data-cat="apparecchi">Apparecchi</button>
+            <button type="button" role="tab" data-cat="temi">Temi</button>
+            <button type="button" role="tab" data-cat="divertenti">Divertenti</button>
+          </div>
+          <div class="fx-grid" data-cat="voce" aria-label="Voce trasformata">
             <label class="preset"><input type="radio" name="lfx" value="robot" checked><span>Robot</span></label>
             <label class="preset"><input type="radio" name="lfx" value="elio"><span>Elio</span></label>
             <label class="preset"><input type="radio" name="lfx" value="mostro"><span>Mostro</span></label>
@@ -370,8 +400,7 @@ details.fine .ctl input[type=range]{grid-column:1/-1;width:100%;accent-color:var
             <label class="preset"><input type="radio" name="lfx" value="angelodemone"><span>Angelo e demone</span></label>
             <label class="preset"><input type="radio" name="lfx" value="monotono"><span>Monotono</span></label>
           </div>
-          <h4>Ambienti</h4>
-          <div class="fx-grid">
+          <div class="fx-grid" data-cat="ambienti" aria-label="Ambienti">
             <label class="preset"><input type="radio" name="lfx" value="cattedrale"><span>Cattedrale</span></label>
             <label class="preset"><input type="radio" name="lfx" value="montagna"><span>Eco di montagna</span></label>
             <label class="preset"><input type="radio" name="lfx" value="acqua"><span>Sott'acqua</span></label>
@@ -380,31 +409,28 @@ details.fine .ctl input[type=range]{grid-column:1/-1;width:100%;accent-color:var
             <label class="preset"><input type="radio" name="lfx" value="armadio"><span>Dentro l'armadio</span></label>
             <label class="preset"><input type="radio" name="lfx" value="stazione"><span>Annuncio in stazione</span></label>
           </div>
-          <h4>Apparecchi</h4>
-          <div class="fx-grid">
-            <label class="preset"><input type="radio" name="lfx" value="walkie"><span>Walkie‑talkie</span></label>
+          <div class="fx-grid" data-cat="apparecchi" aria-label="Apparecchi">
+            <label class="preset"><input type="radio" name="lfx" value="walkie"><span>Walkie-talkie</span></label>
             <label class="preset"><input type="radio" name="lfx" value="megafono"><span>Megafono</span></label>
             <label class="preset"><input type="radio" name="lfx" value="telefono"><span>Telefono anni '80</span></label>
             <label class="preset"><input type="radio" name="lfx" value="nastro"><span>Nastro che rallenta</span></label>
             <label class="preset"><input type="radio" name="lfx" value="astronauta"><span>Astronauta</span></label>
             <label class="preset"><input type="radio" name="lfx" value="ottobit"><span>Videogioco 8‑bit</span></label>
-            <label class="preset"><input type="radio" name="lfx" value="vhs"><span>Videocassetta</span></label>
+            <label class="preset"><input type="radio" name="lfx" value="vhs"><span>Video­cassetta</span></label>
           </div>
-          <h4>Combinazioni a tema</h4>
-          <div class="fx-grid">
+          <div class="fx-grid" data-cat="temi" aria-label="Combinazioni a tema">
             <label class="preset"><input type="radio" name="lfx" value="aldila"><span>Dall'aldilà</span></label>
             <label class="preset"><input type="radio" name="lfx" value="fantasma"><span>Fantasma</span></label>
             <label class="preset"><input type="radio" name="lfx" value="annunciatore"><span>Annunciatore</span></label>
           </div>
-          <h4>Divertenti</h4>
-          <div class="fx-grid">
+          <div class="fx-grid" data-cat="divertenti" aria-label="Divertenti">
             <label class="preset"><input type="radio" name="lfx" value="ventilatore"><span>Ventilatore</span></label>
             <label class="preset"><input type="radio" name="lfx" value="glitch"><span>Glitch</span></label>
             <label class="preset"><input type="radio" name="lfx" value="ecoinverso"><span>Eco al contrario</span></label>
           </div>
         </fieldset>
-        <div class="field">
-          <label for="lFx2">Aggiungi un secondo effetto</label>
+        <div class="field fx2row">
+          <label for="lFx2">+ 2° effetto</label>
           <select id="lFx2"><option value="">Nessuno</option></select>
         </div>
         <details class="fine" id="lFine">
@@ -1174,6 +1200,16 @@ const OggOpus = (() => {
     $("lAmtO").textContent = $("lAmt").value + "%";
   })();
   const currentFx = () => document.querySelector("input[name=lfx]:checked").value;
+  // schede delle categorie: si vede un gruppo di effetti alla volta
+  function showCat(cat) {
+    document.querySelectorAll("#lFx .fx-grid").forEach(g => g.hidden = g.dataset.cat !== cat);
+    const selCat = document.querySelector("input[name=lfx]:checked").closest(".fx-grid").dataset.cat;
+    document.querySelectorAll("#lCats button").forEach(b => { b.setAttribute("aria-selected", b.dataset.cat === cat); b.classList.toggle("has-sel", b.dataset.cat === selCat); });
+    store.set("sr-lcat", cat);
+  }
+  $("lCats").addEventListener("click", e => { const b = e.target.closest("button[data-cat]"); if (b) showCat(b.dataset.cat); });
+  { const c = store.get("sr-lcat"), sel = document.querySelector("input[name=lfx]:checked").closest(".fx-grid").dataset.cat;
+    showCat(c && document.querySelector(`#lFx .fx-grid[data-cat=${c}]`) ? c : sel); }
   // secondo effetto (facoltativo), applicato sopra il primo
   Object.entries(FX_NAMES).forEach(([k, n]) => { const o = document.createElement("option"); o.value = k; o.textContent = n; $("lFx2").appendChild(o); });
   { const f2 = store.get("sr-lfx2"); if (f2 && FX_NAMES[f2]) $("lFx2").value = f2; }
@@ -1713,7 +1749,7 @@ const OggOpus = (() => {
     } catch (e) { if (run === lRun) $("lSt").textContent = "Elaborazione non riuscita, riprova."; }
   }
   $("lRec").onclick = () => record($("lRec"), $("lSt1"), async data => { lOriginal = data; await lProcess(true); });
-  $("lFx").addEventListener("change", e => { store.set("sr-lfx", e.target.value); if (lOriginal) lProcess(true); });
+  $("lFx").addEventListener("change", e => { store.set("sr-lfx", e.target.value); showCat(e.target.closest(".fx-grid").dataset.cat); if (lOriginal) lProcess(true); });
   $("lFx2").addEventListener("change", () => { store.set("sr-lfx2", secondFx()); if (lOriginal) lProcess(true); });
   $("lAmt").addEventListener("input", () => { $("lAmtO").textContent = $("lAmt").value + "%"; });
   $("lAmt").addEventListener("change", () => { store.set("sr-lamt", $("lAmt").value); if (lOriginal) lProcess(true); });
@@ -1795,7 +1831,7 @@ const OggOpus = (() => {
   $("shCancel").onclick = () => { sharedBlob = null; $("sharedDlg").close(); };
 
   /* ---------- impostazioni ---------- */
-  const APP_VERSION = "2.5 · 5 dicembre 2026";
+  const APP_VERSION = "2.6 · 5 dicembre 2026";
   const fmtBytes = b => b >= 1048576 ? (b / 1048576).toFixed(1) + " MB" : Math.round(b / 1024) + " KB";
   async function modelSize() {
     try {
@@ -1836,7 +1872,7 @@ const OggOpus = (() => {
     document.querySelector("input[name=rpreset][value=showman]").checked = true;
     ["rNoise", "rTune", "optCountdown", "optAutostop"].forEach(id => $(id).checked = true);
     $("rTone").value = "1.07"; $("rEcho").value = "100"; $("rBright").value = "0"; fineLabels();
-    $("lAmt").value = "70"; $("lAmtO").textContent = "70%"; document.querySelector("input[name=lfx][value=robot]").checked = true; $("lFx2").value = "";
+    $("lAmt").value = "70"; $("lAmtO").textContent = "70%"; document.querySelector("input[name=lfx][value=robot]").checked = true; $("lFx2").value = ""; showCat("voce");
     $("setMsg").textContent = "Preferenze ripristinate.";
   };
 
